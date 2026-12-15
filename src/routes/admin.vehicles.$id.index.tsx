@@ -90,17 +90,17 @@ function VehicleDetail() {
     nav({ to: "/admin/vehicles" });
   }
 
-  if (!v) return <div className="p-8">Loading…</div>;
+  if (!v) return <div className="p-4 sm:p-6 lg:p-8">Loading…</div>;
 
   return (
-    <div className="p-8 space-y-6 max-w-6xl">
-      <div className="flex items-start justify-between gap-4">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <Link to="/admin/vehicles" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ChevronLeft className="h-4 w-4"/> Vehicles</Link>
-          <h1 className="mt-1 text-3xl font-bold font-mono">{v.plate_number}</h1>
+          <h1 className="mt-1 text-2xl sm:text-3xl font-bold font-mono break-all">{v.plate_number}</h1>
           <p className="text-sm text-muted-foreground">{v.year} {v.manufacturer} {v.model} · {v.color}</p>
         </div>
-        <div className="flex gap-2 flex-wrap justify-end">
+        <div className="flex flex-wrap gap-2 sm:justify-end">
           <button onClick={issueCert} className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium"><FileText className="h-4 w-4"/> Issue certificate</button>
           <Link to="/admin/vehicles/$id/transfer" params={{ id }} className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-secondary text-secondary-foreground text-sm font-medium"><ArrowRightLeft className="h-4 w-4"/> Transfer</Link>
           {isStaff && <Link to="/admin/vehicles/$id/edit" params={{ id }} className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-border text-sm font-medium hover:bg-muted"><Pencil className="h-4 w-4"/> Edit</Link>}
@@ -180,7 +180,7 @@ const Card = ({ title, children }: any) => (
   </div>
 );
 const KVGrid = ({ data }: { data: [string, any][] }) => (
-  <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+  <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
     {data.map(([k, v]) => (
       <div key={k} className="flex justify-between border-b border-border/40 py-1.5">
         <dt className="text-muted-foreground">{k}</dt><dd className="font-medium text-right">{v || "—"}</dd>

@@ -44,10 +44,10 @@ function Transfer() {
     } finally { setSaving(false); }
   }
 
-  if (!v) return <div className="p-8">Loading…</div>;
+  if (!v) return <div className="p-4 sm:p-6 lg:p-8">Loading…</div>;
 
   return (
-    <div className="p-8 max-w-3xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
       <Link to="/admin/vehicles/$id" params={{ id }} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ChevronLeft className="h-4 w-4"/> Vehicle</Link>
       <h1 className="mt-1 text-2xl font-bold">Transfer ownership</h1>
       <div className="mt-2 inline-flex items-center gap-3 px-3 py-2 rounded-md bg-muted text-sm">

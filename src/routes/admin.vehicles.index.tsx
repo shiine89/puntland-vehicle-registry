@@ -38,8 +38,8 @@ function VehiclesList() {
   }
 
   return (
-    <div className="p-8 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Vehicles</h1>
           <p className="text-sm text-muted-foreground">{filtered.length} record{filtered.length === 1 ? "" : "s"}</p>
@@ -53,8 +53,8 @@ function VehiclesList() {
             <input value={q} onChange={(e)=>setQ(e.target.value)} placeholder="Search plate, chassis, owner, model…" className="w-full h-10 rounded-md border border-border bg-background pl-10 pr-3 outline-none focus:ring-2 focus:ring-primary/40"/>
           </div>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="relative overflow-x-auto">
+          <table className="w-full min-w-[560px] text-sm">
             <thead className="bg-muted/50 text-xs uppercase text-muted-foreground font-mono">
               <tr>
                 <th className="text-left px-4 py-3">Plate</th>

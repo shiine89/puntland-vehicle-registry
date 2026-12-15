@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Search, User, Pencil } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { OwnerEditForm } from "@/components/owner-edit-form";
@@ -14,6 +14,7 @@ function OwnersPage() {
   // Keep the id, not a copy, so the panel shows fresh data after an edit.
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
   const { data, refetch } = useQuery({
     queryKey: ["owners"],
     queryFn: async () => {
@@ -27,6 +28,10 @@ function OwnersPage() {
   function select(id: string) {
     setSelectedId(id);
     setEditing(false);
+    // Below lg the profile sits under the table; bring it into view.
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() => panelRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+    }
   }
 
   const filtered = useMemo(() => {
@@ -39,17 +44,17 @@ function OwnersPage() {
   }, [data, q]);
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6">
       <h1 className="text-2xl font-bold">Owners</h1>
       <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 rounded-xl border border-border bg-card">
+        <div className="lg:col-span-2 rounded-xl border border-border bg-card relative overflow-x-auto">
           <div className="p-4 border-b border-border">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"/>
               <input value={q} onChange={(e)=>setQ(e.target.value)} placeholder="Search name, ID, phone, district…" className="w-full h-10 rounded-md border border-border bg-background pl-10 pr-3 outline-none focus:ring-2 focus:ring-primary/40"/>
             </div>
           </div>
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[560px] text-sm">
             <thead className="bg-muted/50 text-xs uppercase text-muted-foreground font-mono">
               <tr>
                 <th className="text-left px-4 py-3">Name</th>
@@ -73,7 +78,7 @@ function OwnersPage() {
             </tbody>
           </table>
         </div>
-        <div className="rounded-xl border border-border bg-card p-5">
+        <div ref={panelRef} className="scroll-mt-16 rounded-xl border border-border bg-card p-5">
           {!selected ? (
             <div className="text-center py-16 text-muted-foreground">
               <User className="h-10 w-10 mx-auto mb-3"/>
