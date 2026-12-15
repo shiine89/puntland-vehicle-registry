@@ -1,10 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { publicSearchVehicles, type PublicVehicle } from "@/lib/public-search.functions";
 import { Search, ArrowLeft, ShieldCheck, ShieldAlert, Loader2, BadgeCheck, Car } from "lucide-react";
 
 export const Route = createFileRoute("/search")({
+  // `?q=` is set by the QR code printed on registration certificates.
+  validateSearch: (search: Record<string, unknown>): { q?: string } => {
+    const q = typeof search.q === "string" ? search.q.trim().slice(0, 64) : "";
+    return q ? { q } : {};
+  },
   component: SearchPage,
   head: () => ({
     meta: [
@@ -18,27 +23,40 @@ export const Route = createFileRoute("/search")({
 
 function SearchPage() {
   const search = useServerFn(publicSearchVehicles);
-  const [q, setQ] = useState("");
+  const { q: initialQ } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [q, setQ] = useState(initialQ ?? "");
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<PublicVehicle[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function onSearch(e: React.FormEvent) {
-    e.preventDefault();
-    const term = q.trim();
-    if (!term) { setError("Please enter a plate, chassis, VIN, or engine number."); return; }
-    if (term.length < 2) { setError("Search term is too short."); return; }
+  const runSearch = useCallback(async (term: string) => {
     setError(null);
     setLoading(true);
     try {
-      const data = await search({ data: { q: term } });
-      setResults(data);
+      setResults(await search({ data: { q: term } }));
     } catch (err) {
       console.error(err);
       setError("Verification service is temporarily unavailable. Please try again.");
       setResults([]);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
+  }, [search]);
+
+  // Opening a QR link verifies immediately, without an extra click.
+  useEffect(() => {
+    if (initialQ && initialQ.length >= 3) runSearch(initialQ);
+  }, [initialQ, runSearch]);
+
+  function onSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const term = q.trim();
+    if (!term) { setError("Please enter a plate, chassis or VIN number."); return; }
+    if (term.length < 3) { setError("Enter the full number (at least 3 characters)."); return; }
+    if (term === initialQ) { runSearch(term); return; }
+    // Keep the URL shareable; the effect above runs the search.
+    navigate({ search: { q: term }, replace: true });
   }
 
   return (
@@ -70,7 +88,7 @@ function SearchPage() {
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Plate · Chassis / VIN · Engine No."
+                placeholder="Plate · Chassis · VIN"
                 className="w-full h-12 bg-transparent outline-none text-base placeholder:text-muted-foreground/70"
                 aria-label="Search vehicle"
                 autoFocus
@@ -85,7 +103,7 @@ function SearchPage() {
           </form>
           {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
           <p className="mt-4 text-[11px] font-mono text-muted-foreground">
-            Search by plate, chassis, VIN, engine, owner name or phone.
+            Enter the full plate, chassis or VIN number exactly as registered.
           </p>
         </div>
       </div>
@@ -128,7 +146,7 @@ function EmptyState() {
   return (
     <div className="text-center py-16">
       <Car className="h-10 w-10 mx-auto text-muted-foreground/60"/>
-      <p className="mt-3 text-sm text-muted-foreground">Enter a plate, chassis, or VIN above to verify a vehicle.</p>
+      <p className="mt-3 text-sm text-muted-foreground">Enter a full plate, chassis or VIN number above to verify a vehicle.</p>
     </div>
   );
 }
@@ -188,10 +206,8 @@ function VehicleCard({ v }: { v: PublicVehicle }) {
         <Row k="Model" val={v.model ?? "—"}/>
         <Row k="Year" val={v.year ?? "—"}/>
         <Row k="Color" val={v.color ?? "—"}/>
-        <Row k="Chassis / VIN" val={<span className="font-mono">{v.vin || v.chassis_number}</span>}/>
-        <Row k="Engine No." val={<span className="font-mono">{v.engine_number ?? "—"}</span>}/>
-        <Row k="Owner Name" val={v.owner_name ?? "—"}/>
-        <Row k="Owner Phone" val={<span className="font-mono">{v.owner_phone ?? "—"}</span>}/>
+        <Row k="Chassis" val={<span className="font-mono">{v.chassis_masked}</span>}/>
+        <Row k="Valid until" val={v.expiry_date ? new Date(v.expiry_date).toLocaleDateString() : "—"}/>
         <Row k="Authority" val="Puntland Vehicle Registry"/>
       </div>
 

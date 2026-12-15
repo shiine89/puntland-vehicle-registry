@@ -5,6 +5,7 @@ import { Download, FileSpreadsheet, FileText } from "lucide-react";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import { useState } from "react";
+import { logAudit } from "@/lib/audit";
 
 export const Route = createFileRoute("/admin/reports")({ component: Reports });
 
@@ -40,6 +41,7 @@ function Reports() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, kind);
     XLSX.writeFile(wb, `${kind}-${from}-to-${to}.xlsx`);
+    await logAudit("report_exported", kind, `${from}..${to}`);
   }
 
   function exportSummary() {
@@ -57,6 +59,7 @@ function Reports() {
     doc.setFontSize(9); doc.setTextColor(80,80,80);
     doc.text(`Generated ${new Date().toISOString()}`, 30, 800);
     doc.save(`registry-summary-${from}-${to}.pdf`);
+    void logAudit("report_exported", "summary", `${from}..${to}`);
   }
 
   return (

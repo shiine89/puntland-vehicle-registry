@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMemo, useState } from "react";
 import { Plus, Search, Eye, ArrowRightLeft, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { logAudit } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/admin/vehicles/")({ component: VehiclesList });
@@ -35,7 +34,6 @@ function VehiclesList() {
     if (!confirm(`Delete vehicle ${plate}?`)) return;
     const { error } = await supabase.from("vehicles").delete().eq("id", id);
     if (error) return toast.error(error.message);
-    await logAudit("delete", "vehicles", id, { plate_number: plate });
     toast.success("Deleted"); refetch();
   }
 

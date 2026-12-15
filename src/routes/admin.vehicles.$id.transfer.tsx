@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { ChevronLeft, ArrowRightLeft, Loader2 } from "lucide-react";
-import { logAudit } from "@/lib/audit";
+import { friendlyDbError } from "@/lib/db-errors";
 
 export const Route = createFileRoute("/admin/vehicles/$id/transfer")({ component: Transfer });
 
@@ -26,22 +26,21 @@ function Transfer() {
     setSaving(true);
     try {
       const v2 = getValues();
-      const { data: newOwner, error: oErr } = await supabase.from("owners").insert({
-        full_name: v2.full_name, national_id: v2.national_id || null, phone: v2.phone, address: v2.address, district: v2.district,
-      }).select().single();
-      if (oErr) throw oErr;
-      const { error: uErr } = await supabase.from("vehicles").update({ current_owner_id: newOwner.id }).eq("id", id);
-      if (uErr) throw uErr;
-      const { data: u } = await supabase.auth.getUser();
-      const { error: hErr } = await supabase.from("ownership_history").insert({
-        vehicle_id: id, owner_id: newOwner.id, reason: v2.reason, transfer_date: v2.transfer_date, transferred_by: u.user?.id ?? null,
+      // Single transaction: new owner, vehicle update and history row together.
+      const { error } = await supabase.rpc("transfer_vehicle", {
+        p_vehicle_id: id,
+        p_owner: {
+          full_name: v2.full_name, national_id: v2.national_id || null, phone: v2.phone,
+          address: v2.address, district: v2.district,
+        },
+        p_reason: v2.reason,
+        p_transfer_date: v2.transfer_date,
       });
-      if (hErr) throw hErr;
-      await logAudit("transfer", "vehicles", id, { previous_owner: v?.current_owner_id }, { new_owner: newOwner.id, reason: v2.reason });
+      if (error) throw error;
       toast.success("Ownership transferred");
       nav({ to: "/admin/vehicles/$id", params: { id } });
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e) {
+      toast.error(friendlyDbError(e, "Transfer failed"));
     } finally { setSaving(false); }
   }
 
