@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { friendlyDbError } from "@/lib/db-errors";
 import { Field, CheckField, inputClass } from "@/components/form-field";
+import { isValidPlate, normalizePlate, PLATE_FORMAT_HINT } from "@/lib/plate";
 import { driveTypes, fuelTypes, transmissions, vehicleStatuses, vehicleTypes } from "@/lib/vehicle-options";
 
 export const Route = createFileRoute("/admin/vehicles/$id/edit")({ component: EditVehicle });
@@ -69,7 +70,7 @@ function EditVehicle() {
     },
   });
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = useForm<FormData>({
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting, isDirty } } = useForm<FormData>({
     resolver: zodResolver(schema) as never,
   });
 
@@ -105,8 +106,14 @@ function EditVehicle() {
   }, [vehicle, reset]);
 
   async function onSubmit(v: FormData) {
+    const plate = normalizePlate(v.plate_number);
+    // Older records predate the 3-digit rule; only a changed plate must follow it.
+    if (plate !== vehicle?.plate_number && !isValidPlate(plate)) {
+      setError("plate_number", { message: PLATE_FORMAT_HINT });
+      return;
+    }
     const { error } = await supabase.from("vehicles").update({
-      plate_number: v.plate_number.toUpperCase(),
+      plate_number: plate,
       chassis_number: v.chassis_number.toUpperCase(),
       engine_number: blankToNull(v.engine_number)?.toUpperCase() ?? null,
       vin: blankToNull(v.vin)?.toUpperCase() ?? null,

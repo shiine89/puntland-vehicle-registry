@@ -1,22 +1,14 @@
-import { useId } from "react";
-
 /**
- * Registry mark: a shield (state authority) holding a road with a centre
- * line (transport). Built on a 32px grid so it stays legible at favicon size.
+ * Registry mark (option A, "Taarikad"): a number plate with the blue regional
+ * band and a green check, i.e. "a verified plate". Built on a 32px grid so it
+ * stays legible at favicon size.
  */
 export function LogoMark({ className, title }: { className?: string; title?: string }) {
-  const gid = useId();
   return (
     <svg viewBox="0 0 32 32" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
-      <defs>
-        <linearGradient id={gid} x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="var(--color-primary)" />
-          <stop offset="1" stopColor="var(--color-secondary)" />
-        </linearGradient>
-      </defs>
-      <path d="M16 2 28 6v9c0 7.5-5.2 13.2-12 15C9.2 28.2 4 22.5 4 15V6Z" fill={`url(#${gid})`} />
-      <path d="M11 24.5 14.6 9.5M21 24.5 17.4 9.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" />
-      <path d="M16 23v-3M16 16.5v-2.6M16 11.2V10" stroke="var(--color-accent)" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+      <rect x="2" y="7" width="28" height="18" rx="3" fill="#fff" stroke="#111" strokeWidth="2" />
+      <rect x="3.5" y="8.5" width="6.5" height="15" rx="1.5" fill="var(--color-primary)" />
+      <path d="M14 16.2l3.2 3.2 7.3-7.3" stroke="var(--color-secondary)" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

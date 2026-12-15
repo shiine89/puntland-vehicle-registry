@@ -3,8 +3,11 @@ import { AlertTriangle, BadgeCheck, History } from "lucide-react";
 import { Plate } from "@/components/brand/plate";
 import { LogoMark } from "@/components/brand/logo";
 import { useI18n } from "@/lib/i18n/context";
+import { maskPlate } from "@/lib/plate";
 
-const PLATES = ["UW968", "GW215", "BS730", "GK482"];
+// Example plates on the public home page may belong to real people, so the
+// first character is always hidden.
+const PLATES = ["UW968", "GW215", "BS730", "GK482"].map(maskPlate);
 const MAX_TILT_X = 12; // degrees
 const MAX_TILT_Y = 16;
 
