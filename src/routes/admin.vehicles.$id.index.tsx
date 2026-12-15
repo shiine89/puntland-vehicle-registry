@@ -1,19 +1,22 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowRightLeft, Download, FileText, QrCode, ChevronLeft, Trash2 } from "lucide-react";
+import { ArrowRightLeft, Download, FileText, QrCode, ChevronLeft, Trash2, Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import jsPDF from "jspdf";
 import { toast } from "sonner";
 import { logAudit } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
+import { IncidentsPanel } from "@/components/vehicle/incidents-panel";
+import { FilesPanel } from "@/components/vehicle/files-panel";
+import { RenewalPanel } from "@/components/vehicle/renewal-panel";
 
 export const Route = createFileRoute("/admin/vehicles/$id/")({ component: VehicleDetail });
 
 function VehicleDetail() {
   const { id } = Route.useParams();
-  const { isAdmin } = useAuth();
+  const { isAdmin, isStaff } = useAuth();
   const nav = useNavigate();
   const { data: v, refetch } = useQuery({
     queryKey: ["vehicle", id],
@@ -100,6 +103,7 @@ function VehicleDetail() {
         <div className="flex gap-2 flex-wrap justify-end">
           <button onClick={issueCert} className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium"><FileText className="h-4 w-4"/> Issue certificate</button>
           <Link to="/admin/vehicles/$id/transfer" params={{ id }} className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-secondary text-secondary-foreground text-sm font-medium"><ArrowRightLeft className="h-4 w-4"/> Transfer</Link>
+          {isStaff && <Link to="/admin/vehicles/$id/edit" params={{ id }} className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-border text-sm font-medium hover:bg-muted"><Pencil className="h-4 w-4"/> Edit</Link>}
           {isAdmin && <button onClick={del} className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-destructive/50 text-destructive text-sm"><Trash2 className="h-4 w-4"/> Delete</button>}
         </div>
       </div>
@@ -135,19 +139,16 @@ function VehicleDetail() {
             </ol>
           </Card>
           <Card title="Incidents">
-            {v.incidents?.length ? (
-              <ul className="space-y-2">
-                {v.incidents.map((i: any) => (
-                  <li key={i.id} className="p-3 rounded-md bg-destructive/10 border border-destructive/20">
-                    <div className="font-medium text-sm">{i.incident_type} · <span className="text-xs">{i.status}</span></div>
-                    <div className="text-xs text-muted-foreground mt-1">{i.description}</div>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="text-sm text-muted-foreground">No incidents reported.</p>}
+            <IncidentsPanel vehicleId={id} incidents={v.incidents ?? []} isStolen={!!v.stolen} canEdit={isStaff} onChange={refetch}/>
+          </Card>
+          <Card title="Photos & documents">
+            <FilesPanel vehicleId={id} canEdit={isStaff}/>
           </Card>
         </div>
         <div className="space-y-6">
+          <Card title="Registration validity">
+            <RenewalPanel key={v.expiry_date ?? "none"} vehicleId={id} expiry={v.expiry_date} status={v.status} canEdit={isStaff} onChange={refetch}/>
+          </Card>
           <Card title="Verification QR">
             {qr ? <img src={qr} alt="QR" className="w-full rounded-md border border-border"/> : <div className="h-48 flex items-center justify-center text-muted-foreground"><QrCode className="h-6 w-6"/></div>}
             <p className="mt-3 text-xs text-muted-foreground break-all">{verifyUrl}</p>

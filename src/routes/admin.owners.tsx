@@ -2,20 +2,32 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useMemo, useState } from "react";
-import { Search, User } from "lucide-react";
+import { Search, User, Pencil } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { OwnerEditForm } from "@/components/owner-edit-form";
 
 export const Route = createFileRoute("/admin/owners")({ component: OwnersPage });
 
 function OwnersPage() {
   const [q, setQ] = useState("");
-  const [selected, setSelected] = useState<any | null>(null);
-  const { data } = useQuery({
+  const { isStaff } = useAuth();
+  // Keep the id, not a copy, so the panel shows fresh data after an edit.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const { data, refetch } = useQuery({
     queryKey: ["owners"],
     queryFn: async () => {
       const { data } = await supabase.from("owners").select("*, vehicles:vehicles!vehicles_current_owner_id_fkey(id, plate_number, model, manufacturer)").order("created_at", { ascending: false });
       return data ?? [];
     },
   });
+
+  const selected = useMemo(() => (data ?? []).find((o: any) => o.id === selectedId) ?? null, [data, selectedId]);
+
+  function select(id: string) {
+    setSelectedId(id);
+    setEditing(false);
+  }
 
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -48,7 +60,9 @@ function OwnersPage() {
             </thead>
             <tbody>
               {filtered.map((o: any) => (
-                <tr key={o.id} onClick={()=>setSelected(o)} className="cursor-pointer border-t border-border hover:bg-muted/30">
+                <tr key={o.id} onClick={()=>select(o.id)} onKeyDown={(e)=>{ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(o.id); } }}
+                  tabIndex={0} aria-selected={o.id === selectedId}
+                  className={`cursor-pointer border-t border-border transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none ${o.id === selectedId ? "bg-primary/5" : ""}`}>
                   <td className="px-4 py-3 font-medium">{o.full_name}</td>
                   <td className="px-4 py-3 font-mono">{o.phone}</td>
                   <td className="px-4 py-3">{o.district ?? "—"}</td>
@@ -65,10 +79,25 @@ function OwnersPage() {
               <User className="h-10 w-10 mx-auto mb-3"/>
               <p className="text-sm">Select an owner to view details</p>
             </div>
+          ) : editing ? (
+            <div>
+              <div className="text-xs font-mono uppercase text-muted-foreground mb-3">Edit owner</div>
+              <OwnerEditForm key={selected.id} owner={selected} onDone={(saved) => { setEditing(false); if (saved) refetch(); }}/>
+            </div>
           ) : (
             <div>
-              <div className="text-xs font-mono uppercase text-muted-foreground">Owner profile</div>
-              <h2 className="text-xl font-bold mt-1">{selected.full_name}</h2>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="text-xs font-mono uppercase text-muted-foreground">Owner profile</div>
+                  <h2 className="text-xl font-bold mt-1">{selected.full_name}</h2>
+                </div>
+                {isStaff && (
+                  <button onClick={() => setEditing(true)} aria-label={`Edit ${selected.full_name}`}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-sm hover:bg-muted">
+                    <Pencil className="h-3.5 w-3.5"/> Edit
+                  </button>
+                )}
+              </div>
               <dl className="mt-4 space-y-2 text-sm">
                 <Row k="National ID" v={selected.national_id}/>
                 <Row k="Phone" v={selected.phone}/>

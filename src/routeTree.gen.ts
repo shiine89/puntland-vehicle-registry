@@ -24,6 +24,7 @@ import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVehiclesIndexRouteImport } from './routes/admin.vehicles.index'
 import { Route as AdminVehiclesNewRouteImport } from './routes/admin.vehicles.new'
 import { Route as AdminVehiclesIdIndexRouteImport } from './routes/admin.vehicles.$id.index'
+import { Route as AdminVehiclesIdEditRouteImport } from './routes/admin.vehicles.$id.edit'
 import { Route as AdminVehiclesIdTransferRouteImport } from './routes/admin.vehicles.$id.transfer'
 
 const IndexRoute = IndexRouteImport.update({
@@ -101,6 +102,11 @@ const AdminVehiclesIdIndexRoute = AdminVehiclesIdIndexRouteImport.update({
   path: '/vehicles/$id/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminVehiclesIdEditRoute = AdminVehiclesIdEditRouteImport.update({
+  id: '/vehicles/$id/edit',
+  path: '/vehicles/$id/edit',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminVehiclesIdTransferRoute = AdminVehiclesIdTransferRouteImport.update({
   id: '/vehicles/$id/transfer',
   path: '/vehicles/$id/transfer',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/admin/vehicles/new': typeof AdminVehiclesNewRoute
   '/admin/vehicles/': typeof AdminVehiclesIndexRoute
+  '/admin/vehicles/$id/edit': typeof AdminVehiclesIdEditRoute
   '/admin/vehicles/$id/transfer': typeof AdminVehiclesIdTransferRoute
   '/admin/vehicles/$id/': typeof AdminVehiclesIdIndexRoute
 }
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/admin/vehicles/new': typeof AdminVehiclesNewRoute
   '/admin/vehicles': typeof AdminVehiclesIndexRoute
+  '/admin/vehicles/$id/edit': typeof AdminVehiclesIdEditRoute
   '/admin/vehicles/$id/transfer': typeof AdminVehiclesIdTransferRoute
   '/admin/vehicles/$id': typeof AdminVehiclesIdIndexRoute
 }
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/admin/vehicles/new': typeof AdminVehiclesNewRoute
   '/admin/vehicles/': typeof AdminVehiclesIndexRoute
+  '/admin/vehicles/$id/edit': typeof AdminVehiclesIdEditRoute
   '/admin/vehicles/$id/transfer': typeof AdminVehiclesIdTransferRoute
   '/admin/vehicles/$id/': typeof AdminVehiclesIdIndexRoute
 }
@@ -178,6 +187,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/admin/vehicles/new'
     | '/admin/vehicles/'
+    | '/admin/vehicles/$id/edit'
     | '/admin/vehicles/$id/transfer'
     | '/admin/vehicles/$id/'
   fileRoutesByTo: FileRoutesByTo
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/vehicles/new'
     | '/admin/vehicles'
+    | '/admin/vehicles/$id/edit'
     | '/admin/vehicles/$id/transfer'
     | '/admin/vehicles/$id'
   id:
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/admin/vehicles/new'
     | '/admin/vehicles/'
+    | '/admin/vehicles/$id/edit'
     | '/admin/vehicles/$id/transfer'
     | '/admin/vehicles/$id/'
   fileRoutesById: FileRoutesById
@@ -331,6 +343,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminVehiclesIdIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/vehicles/$id/edit': {
+      id: '/admin/vehicles/$id/edit'
+      path: '/vehicles/$id/edit'
+      fullPath: '/admin/vehicles/$id/edit'
+      preLoaderRoute: typeof AdminVehiclesIdEditRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/vehicles/$id/transfer': {
       id: '/admin/vehicles/$id/transfer'
       path: '/vehicles/$id/transfer'
@@ -352,6 +371,7 @@ interface AdminRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   AdminVehiclesNewRoute: typeof AdminVehiclesNewRoute
   AdminVehiclesIndexRoute: typeof AdminVehiclesIndexRoute
+  AdminVehiclesIdEditRoute: typeof AdminVehiclesIdEditRoute
   AdminVehiclesIdTransferRoute: typeof AdminVehiclesIdTransferRoute
   AdminVehiclesIdIndexRoute: typeof AdminVehiclesIdIndexRoute
 }
@@ -367,6 +387,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   AdminVehiclesNewRoute: AdminVehiclesNewRoute,
   AdminVehiclesIndexRoute: AdminVehiclesIndexRoute,
+  AdminVehiclesIdEditRoute: AdminVehiclesIdEditRoute,
   AdminVehiclesIdTransferRoute: AdminVehiclesIdTransferRoute,
   AdminVehiclesIdIndexRoute: AdminVehiclesIdIndexRoute,
 }

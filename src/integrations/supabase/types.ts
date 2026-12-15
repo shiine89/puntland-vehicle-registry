@@ -435,7 +435,38 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_users: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          last_sign_in_at: string
+          roles: Database["public"]["Enums"]["app_role"][]
+        }[]
+      }
+      admin_set_role: {
+        Args: {
+          p_role: Database["public"]["Enums"]["app_role"]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       assert_staff: { Args: Record<PropertyKey, never>; Returns: undefined }
+      report_incident: {
+        Args: {
+          p_description: string
+          p_flag?: string
+          p_type: string
+          p_vehicle_id: string
+        }
+        Returns: string
+      }
+      resolve_incident: {
+        Args: { p_incident_id: string; p_mark_recovered?: boolean }
+        Returns: undefined
+      }
       has_any_role: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {

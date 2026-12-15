@@ -6,11 +6,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useState } from "react";
 import { friendlyDbError } from "@/lib/db-errors";
+import { vehicleTypes } from "@/lib/vehicle-options";
 import { ChevronLeft, ChevronRight, Loader2, Save, User, Car, Scale, ShieldAlert, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/vehicles/new")({ component: NewVehicle });
 
-const vehicleTypes = ["Sedan","SUV","Pickup","Truck","Bus","Motorcycle","Van","Tanker","Trailer","Tractor"] as const;
 
 const schema = z.object({
   // owner

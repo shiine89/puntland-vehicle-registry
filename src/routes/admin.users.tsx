@@ -9,11 +9,12 @@ import {
   deleteUser,
   setUserRole,
   resetUserPassword,
+  getAccountAdminStatus,
   type AppRole,
   type ManagedUser,
 } from "@/lib/users-admin.functions";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2, Trash2, KeyRound, UserPlus, ShieldCheck } from "lucide-react";
+import { Loader2, Trash2, KeyRound, UserPlus, ShieldCheck, Info } from "lucide-react";
 
 export const Route = createFileRoute("/admin/users")({ component: Users });
 
@@ -24,12 +25,19 @@ function Users() {
   const del = useServerFn(deleteUser);
   const setRole = useServerFn(setUserRole);
   const resetPw = useServerFn(resetUserPassword);
+  const getStatus = useServerFn(getAccountAdminStatus);
 
   const { data, refetch, isLoading } = useQuery({
     queryKey: ["admin-users"],
     queryFn: () => list(),
     enabled: isAdmin,
   });
+  const { data: status } = useQuery({
+    queryKey: ["admin-account-status"],
+    queryFn: () => getStatus(),
+    enabled: isAdmin,
+  });
+  const canManageAccounts = status?.canManageAccounts ?? false;
 
   const [form, setForm] = useState({ email: "", password: "", full_name: "", role: "viewer" as AppRole });
   const [busy, setBusy] = useState(false);
@@ -97,7 +105,17 @@ function Users() {
         <p className="text-sm text-muted-foreground mt-1">Create, delete, and assign roles for staff and admins.</p>
       </div>
 
-      <form onSubmit={onCreate} className="rounded-xl border border-border bg-card p-5 grid md:grid-cols-5 gap-3">
+      {status && !canManageAccounts && (
+        <div className="flex gap-3 rounded-xl border border-border bg-muted/40 p-4 text-sm">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary"/>
+          <p>
+            Roles can be changed here. Creating or deleting accounts and resetting passwords
+            is not available on this server; do that in the Lovable-hosted app.
+          </p>
+        </div>
+      )}
+
+      {canManageAccounts && <form onSubmit={onCreate} className="rounded-xl border border-border bg-card p-5 grid md:grid-cols-5 gap-3">
         <div className="md:col-span-5 flex items-center gap-2 text-sm font-medium"><UserPlus className="h-4 w-4"/> Create new user</div>
         <input required type="email" placeholder="email@puntlandreg.so" value={form.email}
           onChange={(e)=>setForm({...form,email:e.target.value})}
@@ -119,7 +137,7 @@ function Users() {
             {busy ? "Creating…" : "Create"}
           </button>
         </div>
-      </form>
+      </form>}
 
       <div className="rounded-xl border border-border bg-card overflow-hidden">
         {isLoading ? (
@@ -158,7 +176,7 @@ function Users() {
                       {u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString() : "—"}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <div className="inline-flex gap-2">
+                      {canManageAccounts && <div className="inline-flex gap-2">
                         <button onClick={()=>onResetPw(u)} title="Reset password"
                           className="px-2 py-1.5 text-xs rounded-md border border-border hover:bg-muted inline-flex items-center gap-1">
                           <KeyRound className="h-3 w-3"/> Password
@@ -167,7 +185,7 @@ function Users() {
                           className="px-2 py-1.5 text-xs rounded-md border border-destructive/30 text-destructive hover:bg-destructive hover:text-destructive-foreground disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-destructive inline-flex items-center gap-1">
                           <Trash2 className="h-3 w-3"/> Delete
                         </button>
-                      </div>
+                      </div>}
                     </td>
                   </tr>
                 );

@@ -165,6 +165,8 @@ function NotFound() {
 function statusStyle(v: PublicVehicle) {
   const flags = [v.blacklisted && "BLACKLISTED", v.stolen && "STOLEN", v.wanted && "WANTED"].filter(Boolean) as string[];
   if (flags.length) return { tone: "danger" as const, label: flags.join(" · ") };
+  // Status is only updated on renewal, so check the date itself too.
+  if (v.expiry_date && v.expiry_date < new Date().toISOString().slice(0, 10)) return { tone: "warn" as const, label: "REGISTRATION EXPIRED" };
   if (v.status === "active") return { tone: "ok" as const, label: "OFFICIALLY REGISTERED · ACTIVE" };
   if (v.status === "expired") return { tone: "warn" as const, label: "REGISTRATION EXPIRED" };
   if (v.status === "suspended") return { tone: "warn" as const, label: "SUSPENDED" };
