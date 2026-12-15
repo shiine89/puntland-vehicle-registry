@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -26,6 +26,7 @@ export type Database = {
           user_email: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -60,6 +61,7 @@ export type Database = {
           status: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -108,6 +110,7 @@ export type Database = {
           phone: string
           photo_url: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           alt_phone?: string | null
@@ -158,6 +161,7 @@ export type Database = {
           transferred_by: string | null
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -200,6 +204,7 @@ export type Database = {
           full_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -220,6 +225,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -241,6 +247,7 @@ export type Database = {
           uploaded_at: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           document_type: string
@@ -276,6 +283,7 @@ export type Database = {
           uploaded_at: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           file_url: string
@@ -339,6 +347,7 @@ export type Database = {
           wanted: boolean | null
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           blacklisted?: boolean | null
           chassis_number: string
@@ -434,7 +443,7 @@ export type Database = {
         Returns: boolean
       }
       public_registry_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           flagged: number
           owners: number
