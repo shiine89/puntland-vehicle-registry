@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AuthProvider, useAuth, type AppRole } from "@/hooks/useAuth";
+import { useAuth, type AppRole } from "@/hooks/useAuth";
+import { AuthContext } from "@/hooks/auth-context";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
 import { LayoutDashboard, Car, Users, ArrowRightLeft, AlertTriangle, FileText, Settings, LogOut, Loader2, UserCog, ShieldCheck, Menu } from "lucide-react";
@@ -68,7 +69,7 @@ function AdminLayout() {
   const current = items.find((i) => (i.end ? pathname === i.to : pathname.startsWith(i.to)));
 
   return (
-    <AuthProvider value={auth}>
+    <AuthContext.Provider value={auth}>
       <div className="min-h-screen bg-muted/30 lg:flex">
         {/* Desktop: fixed sidebar */}
         <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:sticky lg:top-0 lg:h-screen bg-card border-r border-border">
@@ -101,7 +102,7 @@ function AdminLayout() {
           <Outlet/>
         </main>
       </div>
-    </AuthProvider>
+    </AuthContext.Provider>
   );
 }
 
