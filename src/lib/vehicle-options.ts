@@ -1,3 +1,5 @@
+import { makeT, type Translate } from "@/lib/i18n/context";
+
 // Shared option lists for the vehicle registration and edit forms.
 export const vehicleTypes = ["Sedan", "SUV", "Pickup", "Truck", "Bus", "Motorcycle", "Van", "Tanker", "Trailer", "Tractor"] as const;
 export const fuelTypes = ["Petrol", "Diesel", "Hybrid", "Electric", "LPG"] as const;
@@ -36,11 +38,13 @@ export function nextExpiryDate(expiry: string | null | undefined, now = new Date
   return `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`;
 }
 
-/** Human label and tone for a registration expiry date. */
-export function expiryBadge(expiry: string | null | undefined) {
+/** Human label and tone for a registration expiry date (translated when `t` is given). */
+export function expiryBadge(expiry: string | null | undefined, t?: Translate) {
   const days = daysUntilExpiry(expiry);
-  if (days === null) return { tone: "muted" as const, text: "No expiry date" };
-  if (days < 0) return { tone: "danger" as const, text: `Expired ${-days} day${days === -1 ? "" : "s"} ago` };
-  if (days <= 30) return { tone: "warn" as const, text: `Expires in ${days} day${days === 1 ? "" : "s"}` };
-  return { tone: "ok" as const, text: `Valid until ${expiry}` };
+  const tr = t ?? makeT("en");
+  if (days === null) return { tone: "muted" as const, text: tr("expiry.none") };
+  if (days < 0) return { tone: "danger" as const, text: days === -1 ? tr("expiry.expiredOne") : tr("expiry.expired", { n: -days }) };
+  if (days === 0) return { tone: "warn" as const, text: tr("expiry.today") };
+  if (days <= 30) return { tone: "warn" as const, text: days === 1 ? tr("expiry.soonOne") : tr("expiry.soon", { n: days }) };
+  return { tone: "ok" as const, text: tr("expiry.valid", { date: expiry ?? "" }) };
 }

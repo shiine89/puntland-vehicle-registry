@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Plus, Search, Eye, ArrowRightLeft, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { Plate } from "@/components/brand/plate";
 
 export const Route = createFileRoute("/admin/vehicles/")({ component: VehiclesList });
 
@@ -69,7 +70,7 @@ function VehiclesList() {
             <tbody>
               {filtered.map((v: any) => (
                 <tr key={v.id} className="border-t border-border hover:bg-muted/30">
-                  <td className="px-4 py-3 font-mono font-medium">{v.plate_number}</td>
+                  <td className="px-4 py-3"><Plate plate={v.plate_number} size="sm"/></td>
                   <td className="px-4 py-3">{v.owner?.full_name ?? "—"}</td>
                   <td className="px-4 py-3">{v.manufacturer} {v.model}</td>
                   <td className="px-4 py-3 font-mono text-xs">{v.chassis_number}</td>

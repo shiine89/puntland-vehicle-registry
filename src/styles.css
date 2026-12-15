@@ -124,6 +124,29 @@
     var(--color-background);
 }
 
+/* Entrance: short rise + fade, ease-out (entering). Used with a per-item delay for stagger. */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@utility animate-fade-up {
+  animation: fade-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Page-to-page cross-fade (View Transitions API); quick so navigation never feels slow. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+
+/* Lift for interactive cards: transform/shadow only, compositor-friendly. */
+@utility hover-lift {
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
+  &:hover { transform: translateY(-2px); box-shadow: 0 8px 24px -12px color-mix(in oklch, var(--color-foreground) 35%, transparent); }
+  &:active { transform: translateY(0); }
+}
+
 /* Honour the OS "reduce motion" setting for every animation and transition. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -131,5 +154,8 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
   }
 }

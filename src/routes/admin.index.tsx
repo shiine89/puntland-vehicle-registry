@@ -3,6 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Car, Users, ArrowRightLeft, AlertTriangle, TrendingUp, Plus, CalendarClock } from "lucide-react";
 import { expiryBadge } from "@/lib/vehicle-options";
+import { useI18n } from "@/lib/i18n/context";
+import { useCountUp } from "@/hooks/use-count-up";
+import type { LucideIcon } from "lucide-react";
 import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell, LineChart, Line } from "recharts";
 
 export const Route = createFileRoute("/admin/")({ component: Dashboard });
@@ -74,29 +77,30 @@ function useExpiring() {
 }
 
 function Dashboard() {
-  const { data } = useDashboard();
+  const { t } = useI18n();
+  const { data, isLoading } = useDashboard();
   const { data: expiring, isLoading: expiringLoading } = useExpiring();
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Dashboard</h1>
-          <p className="text-sm text-muted-foreground">Live overview of the vehicle registry.</p>
+          <h1 className="text-2xl font-bold">{t("admin.dashboard")}</h1>
+          <p className="text-sm text-muted-foreground">{t("dash.subtitle")}</p>
         </div>
-        <Link to="/admin/vehicles/new" className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90"><Plus className="h-4 w-4"/> Register Vehicle</Link>
+        <Link to="/admin/vehicles/new" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:opacity-90 active:scale-[0.98]"><Plus className="h-4 w-4"/> {t("dash.register")}</Link>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <Kpi icon={Car} label="Total Vehicles" value={data?.total ?? 0} tone="primary"/>
-        <Kpi icon={TrendingUp} label="Today" value={data?.today ?? 0} tone="secondary"/>
-        <Kpi icon={ArrowRightLeft} label="Active" value={data?.active ?? 0} tone="secondary"/>
-        <Kpi icon={Users} label="Sold" value={data?.sold ?? 0} tone="accent"/>
-        <Kpi icon={AlertTriangle} label="Flagged" value={data?.flagged ?? 0} tone="destructive"/>
+        <Kpi icon={Car} label={t("dash.total")} value={data?.total ?? 0} loading={isLoading} tone="primary"/>
+        <Kpi icon={TrendingUp} label={t("dash.today")} value={data?.today ?? 0} loading={isLoading} tone="secondary"/>
+        <Kpi icon={ArrowRightLeft} label={t("dash.active")} value={data?.active ?? 0} loading={isLoading} tone="secondary"/>
+        <Kpi icon={Users} label={t("dash.sold")} value={data?.sold ?? 0} loading={isLoading} tone="accent"/>
+        <Kpi icon={AlertTriangle} label={t("dash.flagged")} value={data?.flagged ?? 0} loading={isLoading} tone="destructive"/>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 rounded-xl border border-border bg-card p-5">
-          <h2 className="font-semibold">Monthly registrations</h2>
+          <h2 className="font-semibold">{t("dash.monthly")}</h2>
           <div className="h-64 mt-4">
             <ResponsiveContainer>
               <BarChart data={data?.monthlyArr ?? []}>
@@ -110,7 +114,7 @@ function Dashboard() {
           </div>
         </div>
         <div className="rounded-xl border border-border bg-card p-5">
-          <h2 className="font-semibold">By vehicle type</h2>
+          <h2 className="font-semibold">{t("dash.byType")}</h2>
           <div className="h-64 mt-4">
             <ResponsiveContainer>
               <PieChart>
@@ -125,13 +129,13 @@ function Dashboard() {
       </div>
 
       <div className="rounded-xl border border-border bg-card p-5">
-        <h2 className="font-semibold flex items-center gap-2"><CalendarClock className="h-4 w-4 text-warning"/> Registrations expiring soon</h2>
+        <h2 className="font-semibold flex items-center gap-2"><CalendarClock className="h-4 w-4 text-warning"/> {t("dash.expiringTitle")}</h2>
         {expiringLoading ? (
           <div className="mt-4 space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded-md bg-muted"/>)}</div>
         ) : expiring && expiring.length > 0 ? (
           <ul className="mt-4 divide-y divide-border">
             {expiring.map((v) => {
-              const b = expiryBadge(v.expiry_date);
+              const b = expiryBadge(v.expiry_date, t);
               return (
                 <li key={v.id}>
                   <Link to="/admin/vehicles/$id" params={{ id: v.id }} className="flex items-center justify-between gap-3 rounded-md px-2 py-2.5 text-sm transition-colors hover:bg-muted/50">
@@ -143,12 +147,12 @@ function Dashboard() {
             })}
           </ul>
         ) : (
-          <p className="mt-4 text-sm text-muted-foreground">No registrations expire in the next 30 days.</p>
+          <p className="mt-4 text-sm text-muted-foreground">{t("dash.expiringNone")}</p>
         )}
       </div>
 
       <div className="rounded-xl border border-border bg-card p-5">
-        <h2 className="font-semibold">Transfers over time</h2>
+        <h2 className="font-semibold">{t("dash.transfers")}</h2>
         <div className="h-56 mt-4">
           <ResponsiveContainer>
             <LineChart data={data?.transferArr ?? []}>
@@ -165,18 +169,22 @@ function Dashboard() {
   );
 }
 
-function Kpi({ icon: Icon, label, value, tone }: any) {
-  const toneMap: Record<string,string> = {
-    primary: "bg-primary/10 text-primary",
-    secondary: "bg-secondary/15 text-secondary",
-    accent: "bg-accent/25 text-accent-foreground",
-    destructive: "bg-destructive/10 text-destructive",
-  };
+const toneMap: Record<string, string> = {
+  primary: "bg-primary/10 text-primary",
+  secondary: "bg-secondary/15 text-secondary",
+  accent: "bg-accent/25 text-accent-foreground",
+  destructive: "bg-destructive/10 text-destructive",
+};
+
+function Kpi({ icon: Icon, label, value, tone, loading }: { icon: LucideIcon; label: string; value: number; tone: keyof typeof toneMap; loading: boolean }) {
+  const shown = useCountUp(value);
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="hover-lift rounded-xl border border-border bg-card p-4">
       <div className={`h-9 w-9 rounded-md flex items-center justify-center ${toneMap[tone]}`}><Icon className="h-5 w-5"/></div>
       <div className="mt-3 text-xs uppercase tracking-wider text-muted-foreground font-mono">{label}</div>
-      <div className="text-2xl font-bold mt-1">{value.toLocaleString()}</div>
+      {loading
+        ? <div className="mt-2 h-7 w-12 animate-pulse rounded bg-muted" aria-hidden/>
+        : <div className="text-2xl font-bold mt-1 tabular-nums">{shown.toLocaleString()}</div>}
     </div>
   );
 }

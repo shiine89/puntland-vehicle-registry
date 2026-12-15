@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { IncidentsPanel } from "@/components/vehicle/incidents-panel";
 import { FilesPanel } from "@/components/vehicle/files-panel";
 import { RenewalPanel } from "@/components/vehicle/renewal-panel";
+import { Plate } from "@/components/brand/plate";
 
 export const Route = createFileRoute("/admin/vehicles/$id/")({ component: VehicleDetail });
 
@@ -90,15 +91,26 @@ function VehicleDetail() {
     nav({ to: "/admin/vehicles" });
   }
 
-  if (!v) return <div className="p-4 sm:p-6 lg:p-8">Loading…</div>;
+  if (!v) {
+    // Skeleton in the page's own shape, so content doesn't jump in.
+    return (
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl" role="status" aria-label="Loading">
+        <div className="h-14 w-60 animate-pulse rounded-lg bg-muted"/>
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">{[0, 1].map((i) => <div key={i} className="h-48 animate-pulse rounded-xl bg-muted"/>)}</div>
+          <div className="h-64 animate-pulse rounded-xl bg-muted"/>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <Link to="/admin/vehicles" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ChevronLeft className="h-4 w-4"/> Vehicles</Link>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold font-mono break-all">{v.plate_number}</h1>
-          <p className="text-sm text-muted-foreground">{v.year} {v.manufacturer} {v.model} · {v.color}</p>
+          <h1 className="mt-2"><Plate plate={v.plate_number} size="lg"/></h1>
+          <p className="mt-2 text-sm text-muted-foreground">{v.year} {v.manufacturer} {v.model} · {v.color}</p>
         </div>
         <div className="flex flex-wrap gap-2 sm:justify-end">
           <button onClick={issueCert} className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium"><FileText className="h-4 w-4"/> Issue certificate</button>
