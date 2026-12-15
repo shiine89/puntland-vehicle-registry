@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
+import { Route as AdminDataToolsRouteImport } from './routes/admin.data-tools'
 import { Route as AdminIncidentsRouteImport } from './routes/admin.incidents'
 import { Route as AdminOwnersRouteImport } from './routes/admin.owners'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
@@ -55,6 +56,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminAuditRoute = AdminAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDataToolsRoute = AdminDataToolsRouteImport.update({
+  id: '/data-tools',
+  path: '/data-tools',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminIncidentsRoute = AdminIncidentsRouteImport.update({
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/search': typeof SearchRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/data-tools': typeof AdminDataToolsRoute
   '/admin/incidents': typeof AdminIncidentsRoute
   '/admin/owners': typeof AdminOwnersRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/search': typeof SearchRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/data-tools': typeof AdminDataToolsRoute
   '/admin/incidents': typeof AdminIncidentsRoute
   '/admin/owners': typeof AdminOwnersRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/search': typeof SearchRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/data-tools': typeof AdminDataToolsRoute
   '/admin/incidents': typeof AdminIncidentsRoute
   '/admin/owners': typeof AdminOwnersRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -178,6 +187,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/search'
     | '/admin/audit'
+    | '/admin/data-tools'
     | '/admin/incidents'
     | '/admin/owners'
     | '/admin/reports'
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/search'
     | '/admin/audit'
+    | '/admin/data-tools'
     | '/admin/incidents'
     | '/admin/owners'
     | '/admin/reports'
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/search'
     | '/admin/audit'
+    | '/admin/data-tools'
     | '/admin/incidents'
     | '/admin/owners'
     | '/admin/reports'
@@ -278,6 +290,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/admin/audit'
       preLoaderRoute: typeof AdminAuditRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/data-tools': {
+      id: '/admin/data-tools'
+      path: '/data-tools'
+      fullPath: '/admin/data-tools'
+      preLoaderRoute: typeof AdminDataToolsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/incidents': {
@@ -362,6 +381,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAuditRoute: typeof AdminAuditRoute
+  AdminDataToolsRoute: typeof AdminDataToolsRoute
   AdminIncidentsRoute: typeof AdminIncidentsRoute
   AdminOwnersRoute: typeof AdminOwnersRoute
   AdminReportsRoute: typeof AdminReportsRoute
@@ -378,6 +398,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAuditRoute: AdminAuditRoute,
+  AdminDataToolsRoute: AdminDataToolsRoute,
   AdminIncidentsRoute: AdminIncidentsRoute,
   AdminOwnersRoute: AdminOwnersRoute,
   AdminReportsRoute: AdminReportsRoute,

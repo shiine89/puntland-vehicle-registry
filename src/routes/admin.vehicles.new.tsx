@@ -252,7 +252,7 @@ function NewVehicle() {
               </select>
             </Field>
             <div className="flex items-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2">
-              <VehicleIllustration type={watch("vehicle_type") || "Sedan"} color={watch("color")} className="h-14 w-28 shrink-0"/>
+              <VehicleIllustration type={watch("vehicle_type") || "Sedan"} model={watch("model")} color={watch("color")} className="h-14 w-28 shrink-0"/>
               <div className="text-xs text-muted-foreground">{watch("vehicle_type") || "—"}{watch("color") ? ` · ${watch("color")}` : ""}</div>
             </div>
             {watch("vehicle_type") === "Other" && (

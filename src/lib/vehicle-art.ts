@@ -2,9 +2,25 @@ export type VehicleKind =
   | "sedan" | "hatchback" | "suv" | "pickup" | "van" | "ambulance" | "bus" | "truck"
   | "fuelTanker" | "waterTanker" | "trailer" | "tractor" | "construction" | "motorcycle" | "bajaj";
 
-/** Maps a free-text vehicle type (including older values) to an illustration. */
-export function vehicleKind(type: string | null | undefined): VehicleKind {
+// Well-known models seen on Puntland roads; the model is more specific than
+// the free-text type, so it decides the silhouette when recognised.
+const MODEL_KINDS: Array<[RegExp, VehicleKind]> = [
+  [/hilux|tacoma|navara|ranger|d-?max|l200|tundra/, "pickup"],
+  [/land ?cruiser|prado|patrol|escudo|vitara|rav ?4|pajero|fortuner|harrier|x-?trail/, "suv"],
+  [/noah|voxy|hiace|probox|succeed|caravan|alphard/, "van"],
+  [/coaster|rosa/, "bus"],
+  [/vitz|yaris|fit|march|swift|passo/, "hatchback"],
+  [/corolla|camry|premio|allion|sunny|mark ?x|crown|axio/, "sedan"],
+  [/forward|canter|elf|fuso|dyna|actros|hino/, "truck"],
+];
+
+/** Maps a vehicle type (and, when known, its model) to an illustration. */
+export function vehicleKind(type: string | null | undefined, model?: string | null): VehicleKind {
+  const m = (model ?? "").toLowerCase();
   const t = (type ?? "").toLowerCase();
+  // Specialised bodies (tankers, ambulance, bajaj...) keep their type even on a known chassis.
+  const special = /tank|ambul|bajaj|three|trailer|tractor|construct|motor/.test(t);
+  if (m && !special) for (const [re, kind] of MODEL_KINDS) if (re.test(m)) return kind;
   if (t.includes("bajaj") || t.includes("three")) return "bajaj";
   if (t.includes("motor")) return "motorcycle";
   if (t.includes("ambul")) return "ambulance";

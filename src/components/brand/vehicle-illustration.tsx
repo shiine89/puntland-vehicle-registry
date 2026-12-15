@@ -122,12 +122,12 @@ const SHAPES: Record<VehicleKind, Shape> = {
 };
 
 /** Side-view illustration for a vehicle type, tinted with the vehicle's colour. */
-export function VehicleIllustration({ type, color, className }: { type: string | null | undefined; color?: string | null; className?: string }) {
-  const kind = vehicleKind(type);
+export function VehicleIllustration({ type, model, color, className }: { type: string | null | undefined; model?: string | null; color?: string | null; className?: string }) {
+  const kind = vehicleKind(type, model);
   const shape = SHAPES[kind];
   const fill = vehicleBodyColor(color);
   return (
-    <svg viewBox="0 0 160 80" className={className} role="img" aria-label={`${type ?? "Vehicle"} illustration`}>
+    <svg viewBox="0 0 160 80" className={className} role="img" aria-label={`${[model, type].filter(Boolean).join(" ") || "Vehicle"} illustration`}>
       <ellipse cx="80" cy="72" rx="70" ry="4" fill="#000" opacity="0.08" />
       <path d={shape.body} fill={fill} stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
       {shape.extra?.(fill)}

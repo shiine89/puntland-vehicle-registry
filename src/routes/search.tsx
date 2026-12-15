@@ -211,7 +211,7 @@ function VehicleCard({ v, t, index }: { v: PublicVehicle; t: Translate; index: n
           </div>
         </div>
         <div className="flex flex-col gap-2 sm:items-end sm:text-right">
-          <VehicleIllustration type={v.vehicle_type} color={v.color} className="h-16 w-32"/>
+          <VehicleIllustration type={v.vehicle_type} model={v.model} color={v.color} className="h-16 w-32"/>
           <div className="font-mono text-[11px] text-muted-foreground uppercase tracking-wider">{t("field.registered")}</div>
           <div className="text-sm font-medium mt-1">{fmt(v.registration_date)}</div>
         </div>
