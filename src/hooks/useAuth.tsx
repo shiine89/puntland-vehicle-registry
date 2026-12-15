@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
 
@@ -17,7 +17,9 @@ export type AuthState = {
 // The admin layout resolves the session and role once and shares it, so
 // pages under it don't re-query the role and briefly render as "no access".
 const AuthContext = createContext<AuthState | null>(null);
-export const AuthProvider = AuthContext.Provider;
+export function AuthProvider({ value, children }: { value: AuthState; children: ReactNode }) {
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
 
 export function useAuth(): AuthState {
   const shared = useContext(AuthContext);
