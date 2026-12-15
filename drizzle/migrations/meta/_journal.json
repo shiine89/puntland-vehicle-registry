@@ -15,6 +15,13 @@
       "when": 1797329017319,
       "tag": "0001_phase_2_incident_workflow_user_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797347431136,
+      "tag": "0002_enforce_plate_format",
+      "breakpoints": true
     }
   ]
 }
