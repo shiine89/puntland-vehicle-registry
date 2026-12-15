@@ -12,6 +12,7 @@ import { IncidentsPanel } from "@/components/vehicle/incidents-panel";
 import { FilesPanel } from "@/components/vehicle/files-panel";
 import { RenewalPanel } from "@/components/vehicle/renewal-panel";
 import { Plate } from "@/components/brand/plate";
+import { OwnershipTimeline } from "@/components/vehicle/ownership-timeline";
 
 export const Route = createFileRoute("/admin/vehicles/$id/")({ component: VehicleDetail });
 
@@ -140,15 +141,7 @@ function VehicleDetail() {
             ) : <p className="text-sm text-muted-foreground">No owner assigned.</p>}
           </Card>
           <Card title="Ownership history">
-            <ol className="border-l-2 border-border ml-2 space-y-4">
-              {(v.history ?? []).sort((a: any, b: any) => a.transfer_date < b.transfer_date ? 1 : -1).map((h: any) => (
-                <li key={h.id} className="pl-4 relative">
-                  <span className="absolute -left-[7px] top-1.5 h-3 w-3 rounded-full bg-primary"/>
-                  <div className="text-sm font-medium">{h.owner?.full_name ?? "—"}</div>
-                  <div className="text-xs text-muted-foreground">{h.transfer_date} · {h.reason ?? "—"}</div>
-                </li>
-              ))}
-            </ol>
+            <OwnershipTimeline history={v.history ?? []} currentOwnerId={v.current_owner_id}/>
           </Card>
           <Card title="Incidents">
             <IncidentsPanel vehicleId={id} incidents={v.incidents ?? []} isStolen={!!v.stolen} canEdit={isStaff} onChange={refetch}/>
