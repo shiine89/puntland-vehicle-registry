@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { friendlyDbError } from "@/lib/db-errors";
 import { vehicleTypes } from "@/lib/vehicle-options";
+import { isValidPlate, normalizePlate, PLATE_FORMAT_HINT } from "@/lib/plate";
 import { ChevronLeft, ChevronRight, Loader2, Save, User, Car, Scale, ShieldAlert, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/vehicles/new")({ component: NewVehicle });
@@ -43,7 +44,7 @@ const schema = z.object({
   horsepower: z.string().optional().or(z.literal("")),
   vin: z.string().optional().or(z.literal("")),
   chassis_number: z.string().min(4, "Required"),
-  plate_number: z.string().min(2, "Required"),
+  plate_number: z.string().min(1, "Required").refine(isValidPlate, PLATE_FORMAT_HINT),
   odometer: z.coerce.number().optional().or(z.nan()),
   import_country: z.string().optional().or(z.literal("")),
   purchase_date: z.string().optional().or(z.literal("")),
@@ -122,7 +123,7 @@ function NewVehicle() {
       };
       const vt = v.vehicle_type === "Other" ? v.vehicle_type_other! : v.vehicle_type;
       const vPayload = {
-        plate_number: v.plate_number.toUpperCase(), chassis_number: v.chassis_number.toUpperCase(),
+        plate_number: normalizePlate(v.plate_number), chassis_number: v.chassis_number.toUpperCase(),
         engine_number: v.engine_number.toUpperCase(), vehicle_type: vt, manufacturer: v.manufacturer, model: v.model,
         year: v.year, color: v.color, fuel_type: v.fuel_type || null, transmission: v.transmission || null,
         drive_type: v.drive_type || null, engine_capacity: v.engine_capacity || null, horsepower: v.horsepower || null,
@@ -227,7 +228,7 @@ function NewVehicle() {
             <Field label="Horsepower"><input {...register("horsepower")} className={inp}/></Field>
             <Field label="VIN"><input {...register("vin")} className={`${inp} font-mono`}/></Field>
             <Field label="Chassis number *" err={errors.chassis_number}><input {...register("chassis_number")} onBlur={(e) => setValue("chassis_number", e.target.value.toUpperCase())} className={`${inp} font-mono`}/></Field>
-            <Field label="Plate number *" err={errors.plate_number}><input {...register("plate_number")} onBlur={(e) => setValue("plate_number", e.target.value.toUpperCase())} className={`${inp} font-mono uppercase`}/></Field>
+            <Field label="Plate number *" err={errors.plate_number}><input {...register("plate_number")} onBlur={(e) => setValue("plate_number", normalizePlate(e.target.value))} placeholder="AB123" maxLength={8} className={`${inp} font-mono uppercase`}/></Field>
             <Field label="Odometer (km)"><input type="number" {...register("odometer")} className={inp}/></Field>
             <Field label="Import country"><input {...register("import_country")} className={inp}/></Field>
             <Field label="Purchase date"><input type="date" {...register("purchase_date")} className={inp}/></Field>

@@ -13,16 +13,20 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { I18nProvider } from "@/components/i18n-provider";
+import { useI18n } from "@/lib/i18n/context";
+import { DEFAULT_LANG } from "@/lib/i18n/messages";
 
 function NotFoundComponent() {
+  const { t } = useI18n();
   return (
     <div className="flex min-h-screen items-center justify-center hero-mesh px-4">
       <div className="glass max-w-md rounded-2xl p-10 text-center">
         <p className="font-mono text-sm text-primary">ERROR 404</p>
-        <h1 className="mt-2 text-3xl font-semibold">Page not found</h1>
-        <p className="mt-2 text-sm text-muted-foreground">The page you're looking for doesn't exist.</p>
-        <Link to="/" className="mt-6 inline-flex rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90">
-          Return home
+        <h1 className="mt-2 text-3xl font-semibold">{t("notFound.title")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("notFound.body")}</p>
+        <Link to="/" className="mt-6 inline-flex rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90 active:scale-[0.98]">
+          {t("notFound.home")}
         </Link>
       </div>
     </div>
@@ -31,14 +35,15 @@ function NotFoundComponent() {
 
 function ErrorComponent({ error, reset }: import("@tanstack/react-router").ErrorComponentProps) {
   const router = useRouter();
+  const { t } = useI18n();
   useEffect(() => { reportLovableError(error, { boundary: "root" }); }, [error]);
   return (
     <div className="flex min-h-screen items-center justify-center hero-mesh px-4">
       <div className="glass max-w-md rounded-2xl p-10 text-center">
-        <h1 className="text-2xl font-semibold">Something went wrong</h1>
+        <h1 className="text-2xl font-semibold">{t("error.title")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{error instanceof Error ? error.message : String(error)}</p>
         <button onClick={() => { router.invalidate(); reset(); }} className="mt-6 rounded-md bg-primary px-5 py-2.5 text-sm text-primary-foreground">
-          Try again
+          {t("error.retry")}
         </button>
       </div>
     </div>
@@ -67,7 +72,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico", type: "image/x-icon", sizes: "any" },
     ],
   }),
   shellComponent: RootShell,
@@ -78,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang={DEFAULT_LANG}>
       <head><HeadContent /></head>
       <body>{children}<Scripts /></body>
     </html>
@@ -99,8 +105,10 @@ function RootComponent() {
   }, [router, queryClient]);
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
-      <Toaster richColors position="top-right" />
+      <I18nProvider>
+        <Outlet />
+        <Toaster richColors position="top-right" />
+      </I18nProvider>
     </QueryClientProvider>
   );
 }

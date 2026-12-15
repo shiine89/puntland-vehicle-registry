@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { friendlyDbError } from "@/lib/db-errors";
 import { expiryBadge, nextExpiryDate } from "@/lib/vehicle-options";
 import { inputClass } from "@/components/form-field";
+import { useI18n } from "@/lib/i18n/context";
 
 const toneClass = {
   muted: "bg-muted text-muted-foreground",
@@ -24,7 +25,8 @@ export function RenewalPanel({
 }) {
   const [date, setDate] = useState(() => nextExpiryDate(expiry));
   const [busy, setBusy] = useState(false);
-  const badge = expiryBadge(expiry);
+  const { t } = useI18n();
+  const badge = expiryBadge(expiry, t);
 
   async function renew(e: React.FormEvent) {
     e.preventDefault();

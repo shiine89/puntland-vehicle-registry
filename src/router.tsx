@@ -9,6 +9,9 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Cross-fade between pages where the browser supports View Transitions;
+    // styles.css shortens it and turns it off for reduced motion.
+    defaultViewTransition: true,
     defaultPreloadStaleTime: 0,
   });
 
