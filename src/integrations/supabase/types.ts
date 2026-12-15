@@ -514,6 +514,19 @@ export type Database = {
         Args: { p_incident?: string; p_owner: Json; p_vehicle: Json }
         Returns: string
       }
+      report_incident: {
+        Args: {
+          p_description: string
+          p_flag?: string
+          p_type: string
+          p_vehicle_id: string
+        }
+        Returns: string
+      }
+      resolve_incident: {
+        Args: { p_incident_id: string; p_mark_recovered?: boolean }
+        Returns: undefined
+      }
       transfer_vehicle: {
         Args: {
           p_owner: Json
