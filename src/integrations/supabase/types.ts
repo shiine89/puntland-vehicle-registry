@@ -435,6 +435,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assert_staff: { Args: Record<PropertyKey, never>; Returns: undefined }
+      has_any_role: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -442,6 +444,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      insert_owner: { Args: { p_owner: Json }; Returns: string }
+      log_event: {
+        Args: { p_action: string; p_record_id?: string; p_table?: string }
+        Returns: undefined
+      }
+      normalize_identifier: { Args: { value: string }; Returns: string }
       public_registry_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
