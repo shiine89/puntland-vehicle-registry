@@ -136,7 +136,8 @@ export async function addExampleHistories(): Promise<ToolLog[]> {
       log.push({ ok: false, text: `${v.plate_number}: ${hErr.message}` });
       continue;
     }
-    await supabase.from("ownership_history").update({ reason: "Ownership sale" }).eq("id", history[0].id);
+    // History rows are append-only (no UPDATE policy), so the old row keeps its
+    // reason; the timeline labels any later "Initial registration" as a sale.
     await supabase.from("vehicles").update({ registration_date: first }).eq("id", v.id);
     log.push({ ok: true, text: `${v.plate_number}: + ${people[0].full_name}, ${people[1].full_name}` });
   }
