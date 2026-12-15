@@ -454,19 +454,6 @@ export type Database = {
         Returns: undefined
       }
       assert_staff: { Args: Record<PropertyKey, never>; Returns: undefined }
-      report_incident: {
-        Args: {
-          p_description: string
-          p_flag?: string
-          p_type: string
-          p_vehicle_id: string
-        }
-        Returns: string
-      }
-      resolve_incident: {
-        Args: { p_incident_id: string; p_mark_recovered?: boolean }
-        Returns: undefined
-      }
       has_any_role: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
