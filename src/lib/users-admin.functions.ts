@@ -20,6 +20,36 @@ async function assertAdmin(context: any) {
   if (error || !data) throw new Error("Forbidden: admin only");
 }
 
+type AdminClient = (typeof import("@/integrations/supabase/client.server"))["supabaseAdmin"];
+
+// Service-role writes bypass auth.uid(), so the DB triggers can't tell who
+// acted. Record the acting admin explicitly.
+async function writeAudit(
+  admin: AdminClient,
+  actorId: string,
+  action: string,
+  recordId: string,
+  newData?: Record<string, unknown>,
+) {
+  const { data: actor } = await admin.auth.admin.getUserById(actorId);
+  const { error } = await admin.from("audit_logs").insert({
+    user_id: actorId,
+    user_email: actor?.user?.email ?? null,
+    action,
+    table_name: "auth.users",
+    record_id: recordId,
+    new_data: (newData ?? null) as never,
+  });
+  if (error) console.error("[users-admin] audit insert failed", error);
+}
+
+async function isOnlyAdmin(admin: AdminClient, userId: string): Promise<boolean> {
+  const { data, error } = await admin.from("user_roles").select("user_id").eq("role", "admin");
+  if (error) throw error;
+  const admins = (data ?? []).map((r) => r.user_id);
+  return admins.length === 1 && admins[0] === userId;
+}
+
 export const listUsers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<ManagedUser[]> => {
@@ -81,7 +111,18 @@ export const createUser = createServerFn({ method: "POST" })
       email: data.email,
       full_name: data.full_name ?? data.email,
     });
-    await supabaseAdmin.from("user_roles").insert({ user_id: uid, role: data.role });
+    const { error: roleErr } = await supabaseAdmin
+      .from("user_roles")
+      .insert({ user_id: uid, role: data.role });
+    if (roleErr) {
+      // Don't leave a login with no role behind.
+      await supabaseAdmin.auth.admin.deleteUser(uid);
+      throw roleErr;
+    }
+    await writeAudit(supabaseAdmin, context.userId, "user_created", uid, {
+      email: data.email,
+      role: data.role,
+    });
     return { ok: true, id: uid };
   });
 
@@ -92,8 +133,12 @@ export const deleteUser = createServerFn({ method: "POST" })
     await assertAdmin(context);
     if (data.userId === context.userId) throw new Error("You cannot delete your own account");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (await isOnlyAdmin(supabaseAdmin, data.userId)) {
+      throw new Error("You cannot delete the only administrator");
+    }
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
     if (error) throw error;
+    await writeAudit(supabaseAdmin, context.userId, "user_deleted", data.userId);
     return { ok: true };
   });
 
@@ -107,11 +152,22 @@ export const setUserRole = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("user_roles").delete().eq("user_id", data.userId);
-    const { error } = await supabaseAdmin
+    if (data.role !== "admin" && (await isOnlyAdmin(supabaseAdmin, data.userId))) {
+      throw new Error("At least one administrator must remain");
+    }
+    // Add the new role first, then remove the others, so the user is never
+    // left without any role if a step fails.
+    const { error: addErr } = await supabaseAdmin
       .from("user_roles")
-      .insert({ user_id: data.userId, role: data.role });
-    if (error) throw error;
+      .upsert({ user_id: data.userId, role: data.role }, { onConflict: "user_id,role", ignoreDuplicates: true });
+    if (addErr) throw addErr;
+    const { error: delErr } = await supabaseAdmin
+      .from("user_roles")
+      .delete()
+      .eq("user_id", data.userId)
+      .neq("role", data.role);
+    if (delErr) throw delErr;
+    await writeAudit(supabaseAdmin, context.userId, "role_changed", data.userId, { role: data.role });
     return { ok: true };
   });
 
@@ -129,5 +185,6 @@ export const resetUserPassword = createServerFn({ method: "POST" })
       password: data.password,
     });
     if (error) throw error;
+    await writeAudit(supabaseAdmin, context.userId, "password_reset", data.userId);
     return { ok: true };
   });

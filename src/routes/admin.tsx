@@ -20,7 +20,7 @@ const nav = [
 ];
 
 function AdminLayout() {
-  const { session, loading, role, user, isAdmin } = useAuth();
+  const { session, loading, roleLoading, role, user, isAdmin } = useAuth();
   const navi = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -28,14 +28,34 @@ function AdminLayout() {
     if (!loading && !session) navi({ to: "/auth" });
   }, [session, loading, navi]);
 
-  if (loading || !session) {
-    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary"/></div>;
-  }
-
   async function signOut() {
     await supabase.auth.signOut();
     toast.success("Signed out");
     navi({ to: "/auth" });
+  }
+
+  if (loading || !session || roleLoading) {
+    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" aria-label="Loading"/></div>;
+  }
+
+  // The database already refuses data to accounts without a role; this
+  // explains why instead of showing an empty console.
+  if (!role) {
+    return (
+      <div className="min-h-screen flex items-center justify-center hero-mesh px-4">
+        <div className="glass max-w-md rounded-2xl p-10 text-center">
+          <ShieldCheck className="h-10 w-10 mx-auto text-primary"/>
+          <h1 className="mt-4 text-2xl font-semibold">No access yet</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Your account <span className="font-mono">{user?.email}</span> has no role assigned.
+            Ask an administrator to give you access.
+          </p>
+          <button onClick={signOut} className="mt-6 inline-flex items-center gap-2 rounded-md border border-border px-5 py-2.5 text-sm hover:bg-muted">
+            <LogOut className="h-4 w-4"/> Sign out
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (

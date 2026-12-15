@@ -1,15 +1,15 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export async function logAudit(action: string, table_name: string, record_id?: string, old_data?: any, new_data?: any) {
-  const { data: u } = await supabase.auth.getUser();
-  if (!u.user) return;
-  await supabase.from("audit_logs").insert({
-    user_id: u.user.id,
-    user_email: u.user.email,
-    action,
-    table_name,
-    record_id: record_id ?? null,
-    old_data: old_data ?? null,
-    new_data: new_data ?? null,
+// Row changes (insert/update/delete) are audited by database triggers.
+// This is only for events that don't change a row; the server checks the
+// action against an allowlist and records the caller's identity itself.
+export type AuditEvent = "certificate_issued" | "report_exported";
+
+export async function logAudit(action: AuditEvent, table?: string, recordId?: string) {
+  const { error } = await supabase.rpc("log_event", {
+    p_action: action,
+    p_table: table,
+    p_record_id: recordId,
   });
+  if (error) console.error("[audit] log_event failed", error);
 }

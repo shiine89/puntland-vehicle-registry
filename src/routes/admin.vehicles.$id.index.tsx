@@ -26,7 +26,9 @@ function VehicleDetail() {
     },
   });
   const [qr, setQr] = useState<string>("");
-  const verifyUrl = typeof window !== "undefined" ? `${window.location.origin}/search?q=${v?.plate_number ?? ""}` : "";
+  const verifyUrl = typeof window !== "undefined" && v?.plate_number
+    ? `${window.location.origin}/search?q=${encodeURIComponent(v.plate_number)}`
+    : "";
 
   useEffect(() => {
     if (v?.plate_number) QRCode.toDataURL(verifyUrl, { width: 300, margin: 1 }).then(setQr);
@@ -82,7 +84,6 @@ function VehicleDetail() {
     if (!confirm(`Delete ${v?.plate_number}?`)) return;
     const { error } = await supabase.from("vehicles").delete().eq("id", id);
     if (error) return toast.error(error.message);
-    await logAudit("delete", "vehicles", id);
     nav({ to: "/admin/vehicles" });
   }
 

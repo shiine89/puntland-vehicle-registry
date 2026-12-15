@@ -8,17 +8,15 @@ export type PublicVehicle = {
   model: string | null;
   year: number | null;
   color: string | null;
-  chassis_number: string;
-  engine_number: string | null;
-  vin: string | null;
+  /** Last 4 characters only; the full number is never sent to the public. */
+  chassis_masked: string;
   registration_date: string;
+  expiry_date: string | null;
   status: string;
   blacklisted: boolean | null;
   stolen: boolean | null;
   wanted: boolean | null;
   recovered: boolean | null;
-  owner_name: string | null;
-  owner_phone: string | null;
 };
 
 export type PublicStats = {
@@ -30,9 +28,9 @@ export type PublicStats = {
 
 
 export const publicSearchVehicles = createServerFn({ method: "POST" })
-  .inputValidator((input: { q: string }) => ({ q: String(input?.q ?? "").trim() }))
+  .inputValidator((input: { q: string }) => ({ q: String(input?.q ?? "").trim().slice(0, 64) }))
   .handler(async ({ data }): Promise<PublicVehicle[]> => {
-    if (!data.q) return [];
+    if (data.q.length < 3) return [];
     const { createClient } = await import("@supabase/supabase-js");
     const client = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
       auth: { persistSession: false, autoRefreshToken: false, storage: undefined },

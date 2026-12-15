@@ -70,7 +70,7 @@ function Landing() {
               <Stat label="Flagged" value={stats?.flagged ?? 0} accent="destructive"/>
             </div>
             <div className="mt-5 p-4 rounded-lg bg-muted/50 font-mono text-xs text-muted-foreground">
-              PL · GOV · REGISTRY v1.0 · Uptime 99.98%
+              PL · GOV · REGISTRY v1.0 · Live figures, refreshed every 15 s
             </div>
           </div>
         </div>

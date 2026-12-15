@@ -5,7 +5,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useState } from "react";
-import { logAudit } from "@/lib/audit";
+import { friendlyDbError } from "@/lib/db-errors";
 import { ChevronLeft, ChevronRight, Loader2, Save, User, Car, Scale, ShieldAlert, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/vehicles/new")({ component: NewVehicle });
@@ -120,9 +120,6 @@ function NewVehicle() {
         email: v.email || null, occupation: v.occupation || null, address: v.address, district: v.district, city: v.city || null,
         emergency_contact_name: v.emergency_contact_name || null, emergency_contact_phone: v.emergency_contact_phone || null,
       };
-      const { data: owner, error: oErr } = await supabase.from("owners").insert(ownerPayload).select().single();
-      if (oErr) throw oErr;
-
       const vt = v.vehicle_type === "Other" ? v.vehicle_type_other! : v.vehicle_type;
       const vPayload = {
         plate_number: v.plate_number.toUpperCase(), chassis_number: v.chassis_number.toUpperCase(),
@@ -136,28 +133,21 @@ function NewVehicle() {
         expiry_date: v.expiry_date || null, roadworthy: v.roadworthy, tax_paid: v.tax_paid,
         police_clearance: v.police_clearance, customs_clearance: v.customs_clearance,
         blacklisted: v.blacklisted, stolen: v.stolen, recovered: v.recovered, wanted: v.wanted,
-        current_owner_id: owner.id, status: "active", registration_date: v.registration_date,
+        registration_date: v.registration_date,
       };
-      const { data: vehicle, error: vErr } = await supabase.from("vehicles").insert(vPayload).select().single();
-      if (vErr) throw vErr;
-
-      await supabase.from("ownership_history").insert({
-        vehicle_id: vehicle.id, owner_id: owner.id, reason: "Initial registration",
-        transfer_date: v.registration_date,
+      // One RPC = one transaction: owner, vehicle, history and incident are
+      // all saved or none are (e.g. a duplicate plate leaves no orphan owner).
+      const { data: vehicleId, error } = await supabase.rpc("register_vehicle", {
+        p_owner: ownerPayload,
+        p_vehicle: vPayload,
+        p_incident: v.has_incident === "yes" ? v.incident_details || undefined : undefined,
       });
+      if (error) throw error;
 
-      if (v.has_incident === "yes") {
-        await supabase.from("incidents").insert({
-          vehicle_id: vehicle.id, incident_type: "Reported at registration",
-          description: v.incident_details, status: "open",
-        });
-      }
-
-      await logAudit("create", "vehicles", vehicle.id, null, vPayload);
-      toast.success(`Vehicle ${vehicle.plate_number} registered`);
-      nav({ to: "/admin/vehicles/$id", params: { id: vehicle.id } });
-    } catch (e: any) {
-      toast.error(e.message ?? "Failed to register");
+      toast.success(`Vehicle ${vPayload.plate_number} registered`);
+      nav({ to: "/admin/vehicles/$id", params: { id: vehicleId } });
+    } catch (e) {
+      toast.error(friendlyDbError(e, "Failed to register"));
     } finally {
       setSaving(false);
     }

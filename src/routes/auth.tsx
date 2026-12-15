@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ShieldCheck, ArrowLeft, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useServerFn } from "@tanstack/react-start";
+import { recordFailedLogin } from "@/lib/auth-audit.functions";
 
 export const Route = createFileRoute("/auth")({ component: AuthPage });
 
@@ -13,6 +15,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const recordFailed = useServerFn(recordFailedLogin);
 
   useEffect(() => {
     if (!loading && session) nav({ to: "/admin" });
@@ -25,7 +28,8 @@ function AuthPage() {
     setBusy(false);
     if (error) {
       toast.error(error.message);
-      await supabase.from("audit_logs").insert({ action: "login_failed", table_name: "auth", user_email: email }).then(()=>{});
+      // Fire-and-forget: a logging failure must not block the user.
+      recordFailed({ data: { email } }).catch((err) => console.error("[auth] audit failed", err));
       return;
     }
     toast.success("Signed in");
