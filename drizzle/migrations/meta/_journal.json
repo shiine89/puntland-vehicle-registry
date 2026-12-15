@@ -8,6 +8,13 @@
       "when": 1797324723631,
       "tag": "0000_phase_1_security_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797329017319,
+      "tag": "0001_phase_2_incident_workflow_user_admin",
+      "breakpoints": true
     }
   ]
 }
