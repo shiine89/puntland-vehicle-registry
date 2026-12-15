@@ -51,6 +51,9 @@ export function OwnershipTimeline({ history, currentOwnerId }: { history: Histor
 
   const rows = chrono.map((h, i) => ({
     ...h,
+    // Only the first owner can be the initial registration; a later row with
+    // that reason is a transfer recorded before earlier owners were added.
+    reason: i > 0 && h.reason === "Initial registration" ? "Ownership sale" : h.reason,
     number: i + 1,
     until: chrono[i + 1]?.transfer_date ?? null,
     isCurrent: i === chrono.length - 1 && (!currentOwnerId || h.owner_id === currentOwnerId),

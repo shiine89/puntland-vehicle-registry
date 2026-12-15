@@ -1,7 +1,11 @@
 import { makeT, type Translate } from "@/lib/i18n/context";
 
 // Shared option lists for the vehicle registration and edit forms.
-export const vehicleTypes = ["Sedan", "SUV", "Pickup", "Truck", "Bus", "Motorcycle", "Van", "Tanker", "Trailer", "Tractor"] as const;
+export const vehicleTypes = [
+  "Sedan", "Hatchback", "SUV", "Pickup", "Van", "Minibus", "Bus", "Truck",
+  "Fuel tanker", "Water tanker", "Trailer", "Tractor", "Construction",
+  "Ambulance", "Motorcycle", "Three-wheeler (Bajaj)",
+] as const;
 export const fuelTypes = ["Petrol", "Diesel", "Hybrid", "Electric", "LPG"] as const;
 export const transmissions = ["Manual", "Automatic", "CVT"] as const;
 export const driveTypes = ["FWD", "RWD", "AWD", "4WD"] as const;

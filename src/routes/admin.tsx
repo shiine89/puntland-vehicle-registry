@@ -8,7 +8,7 @@ import { LanguageToggle } from "@/components/language-toggle";
 import { useI18n } from "@/lib/i18n/context";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Car, Users, ArrowRightLeft, AlertTriangle, FileText, Settings, LogOut, Loader2, UserCog, ShieldCheck, Menu } from "lucide-react";
+import { LayoutDashboard, Car, Users, ArrowRightLeft, AlertTriangle, FileText, Settings, LogOut, Loader2, UserCog, ShieldCheck, Menu, Wrench } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin")({ component: AdminLayout });
@@ -22,6 +22,7 @@ const nav = [
   { to: "/admin/reports", label: "admin.reports" as MessageKey, icon: FileText },
   { to: "/admin/audit", label: "admin.audit" as MessageKey, icon: ShieldCheck, adminOnly: true },
   { to: "/admin/users", label: "admin.users" as MessageKey, icon: UserCog, adminOnly: true },
+  { to: "/admin/data-tools", label: "admin.dataTools" as MessageKey, icon: Wrench, adminOnly: true },
   { to: "/admin/settings", label: "admin.settings" as MessageKey, icon: Settings },
 ];
 
