@@ -47,7 +47,7 @@ function OwnersPage() {
     <div className="p-4 sm:p-6 lg:p-8 space-y-6">
       <h1 className="text-2xl font-bold">Owners</h1>
       <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 rounded-xl border border-border bg-card overflow-x-auto">
+        <div className="lg:col-span-2 rounded-xl border border-border bg-card relative overflow-x-auto">
           <div className="p-4 border-b border-border">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"/>

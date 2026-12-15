@@ -53,7 +53,7 @@ function VehiclesList() {
             <input value={q} onChange={(e)=>setQ(e.target.value)} placeholder="Search plate, chassis, owner, model…" className="w-full h-10 rounded-md border border-border bg-background pl-10 pr-3 outline-none focus:ring-2 focus:ring-primary/40"/>
           </div>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[560px] text-sm">
             <thead className="bg-muted/50 text-xs uppercase text-muted-foreground font-mono">
               <tr>

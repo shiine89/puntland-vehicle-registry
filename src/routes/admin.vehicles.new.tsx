@@ -159,7 +159,7 @@ function NewVehicle() {
       <p className="text-sm text-muted-foreground">Follow the steps. Fields marked * are required.</p>
 
       {/* Stepper */}
-      <ol className="mt-6 flex items-center gap-2 overflow-x-auto">
+      <ol className="mt-6 flex items-center gap-2 relative overflow-x-auto">
         {steps.map((s, i) => {
           const Icon = s.icon;
           const done = i < step, active = i === step;

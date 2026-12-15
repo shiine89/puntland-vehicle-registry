@@ -139,7 +139,7 @@ function Users() {
         </div>
       </form>}
 
-      <div className="rounded-xl border border-border bg-card overflow-x-auto">
+      <div className="rounded-xl border border-border bg-card relative overflow-x-auto">
         {isLoading ? (
           <div className="p-10 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-primary"/></div>
         ) : (

@@ -13,7 +13,7 @@ function Transfers() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6">
       <h1 className="text-2xl font-bold">Ownership transfers</h1>
-      <div className="rounded-xl border border-border bg-card overflow-x-auto">
+      <div className="rounded-xl border border-border bg-card relative overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-muted/50 text-xs uppercase text-muted-foreground font-mono">
             <tr>

@@ -57,7 +57,7 @@ function Incidents() {
         ))}
       </div>
 
-      <div className="rounded-xl border border-border bg-card overflow-x-auto">
+      <div className="rounded-xl border border-border bg-card relative overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-muted/50 text-xs uppercase text-muted-foreground font-mono">
             <tr>
