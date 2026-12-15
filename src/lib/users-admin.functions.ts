@@ -12,6 +12,19 @@ export type ManagedUser = {
   last_sign_in_at: string | null;
 };
 
+function hasServiceKey(): boolean {
+  return !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+}
+
+// Account create/delete/password reset need the auth admin API.
+function requireServiceKey() {
+  if (!hasServiceKey()) {
+    throw new Error(
+      "This server has no SUPABASE_SERVICE_ROLE_KEY, so accounts cannot be created, deleted or have passwords reset here. Use the Lovable-hosted app for that.",
+    );
+  }
+}
+
 async function assertAdmin(context: any) {
   const { data, error } = await context.supabase.rpc("has_role", {
     _user_id: context.userId,
@@ -50,36 +63,29 @@ async function isOnlyAdmin(admin: AdminClient, userId: string): Promise<boolean>
   return admins.length === 1 && admins[0] === userId;
 }
 
+// Listing and role changes go through admin-checked database functions, so
+// they work even where the service-role key is not configured (e.g. Vercel).
 export const listUsers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<ManagedUser[]> => {
-    await assertAdmin(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: authData, error } = await supabaseAdmin.auth.admin.listUsers({
-      page: 1,
-      perPage: 200,
-    });
-    if (error) throw error;
-
-    const users = authData.users;
-    const ids = users.map((u) => u.id);
-    const [{ data: profiles }, { data: roles }] = await Promise.all([
-      supabaseAdmin.from("profiles").select("id,full_name,email").in("id", ids),
-      supabaseAdmin.from("user_roles").select("user_id,role").in("user_id", ids),
-    ]);
-
-    const pMap = new Map((profiles ?? []).map((p: any) => [p.id, p]));
-    return users.map((u) => ({
+    const { data, error } = await context.supabase.rpc("admin_list_users");
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((u) => ({
       id: u.id,
-      email: u.email ?? pMap.get(u.id)?.email ?? null,
-      full_name: pMap.get(u.id)?.full_name ?? (u.user_metadata as any)?.full_name ?? null,
-      roles: (roles ?? [])
-        .filter((r: any) => r.user_id === u.id)
-        .map((r: any) => r.role as AppRole),
+      email: u.email ?? null,
+      full_name: u.full_name ?? null,
+      roles: (u.roles ?? []) as AppRole[],
       created_at: u.created_at ?? null,
-      last_sign_in_at: (u as any).last_sign_in_at ?? null,
+      last_sign_in_at: u.last_sign_in_at ?? null,
     }));
+  });
+
+/** Whether account create/delete/password reset is available on this server. */
+export const getAccountAdminStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    return { canManageAccounts: hasServiceKey() };
   });
 
 export const createUser = createServerFn({ method: "POST" })
@@ -95,6 +101,7 @@ export const createUser = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    requireServiceKey();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
@@ -131,6 +138,7 @@ export const deleteUser = createServerFn({ method: "POST" })
   .inputValidator((input: { userId: string }) => ({ userId: String(input?.userId ?? "") }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    requireServiceKey();
     if (data.userId === context.userId) throw new Error("You cannot delete your own account");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (await isOnlyAdmin(supabaseAdmin, data.userId)) {
@@ -150,24 +158,13 @@ export const setUserRole = createServerFn({ method: "POST" })
     return { userId: String(input?.userId ?? ""), role };
   })
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    if (data.role !== "admin" && (await isOnlyAdmin(supabaseAdmin, data.userId))) {
-      throw new Error("At least one administrator must remain");
-    }
-    // Add the new role first, then remove the others, so the user is never
-    // left without any role if a step fails.
-    const { error: addErr } = await supabaseAdmin
-      .from("user_roles")
-      .upsert({ user_id: data.userId, role: data.role }, { onConflict: "user_id,role", ignoreDuplicates: true });
-    if (addErr) throw addErr;
-    const { error: delErr } = await supabaseAdmin
-      .from("user_roles")
-      .delete()
-      .eq("user_id", data.userId)
-      .neq("role", data.role);
-    if (delErr) throw delErr;
-    await writeAudit(supabaseAdmin, context.userId, "role_changed", data.userId, { role: data.role });
+    // The function checks admin rights, keeps at least one admin, and the
+    // user_roles trigger audits the change with the caller's identity.
+    const { error } = await context.supabase.rpc("admin_set_role", {
+      p_user_id: data.userId,
+      p_role: data.role,
+    });
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
 
@@ -180,6 +177,7 @@ export const resetUserPassword = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    requireServiceKey();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.auth.admin.updateUserById(data.userId, {
       password: data.password,

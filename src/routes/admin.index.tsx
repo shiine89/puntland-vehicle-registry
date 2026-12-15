@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Car, Users, ArrowRightLeft, AlertTriangle, TrendingUp, Plus } from "lucide-react";
+import { Car, Users, ArrowRightLeft, AlertTriangle, TrendingUp, Plus, CalendarClock } from "lucide-react";
+import { expiryBadge } from "@/lib/vehicle-options";
 import { BarChart, Bar, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell, LineChart, Line } from "recharts";
 
 export const Route = createFileRoute("/admin/")({ component: Dashboard });
@@ -53,8 +54,28 @@ function useDashboard() {
 
 const PIE_COLORS = ["#0057B8", "#008A5A", "#FFB400", "#DC2626", "#7C3AED", "#0891B2"];
 
+// Registrations already expired or expiring within 30 days, soonest first.
+function useExpiring() {
+  return useQuery({
+    queryKey: ["dashboard-expiring"],
+    queryFn: async () => {
+      const limit = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+      const { data, error } = await supabase
+        .from("vehicles")
+        .select("id, plate_number, manufacturer, model, expiry_date")
+        .not("expiry_date", "is", null)
+        .lte("expiry_date", limit)
+        .order("expiry_date", { ascending: true })
+        .limit(10);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
 function Dashboard() {
   const { data } = useDashboard();
+  const { data: expiring, isLoading: expiringLoading } = useExpiring();
   return (
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between">
@@ -101,6 +122,29 @@ function Dashboard() {
             </ResponsiveContainer>
           </div>
         </div>
+      </div>
+
+      <div className="rounded-xl border border-border bg-card p-5">
+        <h2 className="font-semibold flex items-center gap-2"><CalendarClock className="h-4 w-4 text-warning"/> Registrations expiring soon</h2>
+        {expiringLoading ? (
+          <div className="mt-4 space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded-md bg-muted"/>)}</div>
+        ) : expiring && expiring.length > 0 ? (
+          <ul className="mt-4 divide-y divide-border">
+            {expiring.map((v) => {
+              const b = expiryBadge(v.expiry_date);
+              return (
+                <li key={v.id}>
+                  <Link to="/admin/vehicles/$id" params={{ id: v.id }} className="flex items-center justify-between gap-3 rounded-md px-2 py-2.5 text-sm transition-colors hover:bg-muted/50">
+                    <span><span className="font-mono font-medium">{v.plate_number}</span> <span className="text-muted-foreground">{v.manufacturer} {v.model}</span></span>
+                    <span className={`text-xs font-medium ${b.tone === "danger" ? "text-destructive" : "text-warning-foreground"}`}>{b.text}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-4 text-sm text-muted-foreground">No registrations expire in the next 30 days.</p>
+        )}
       </div>
 
       <div className="rounded-xl border border-border bg-card p-5">
