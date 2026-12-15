@@ -4,11 +4,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { useState } from "react";
+import { cloneElement, isValidElement, useId, useState, type ReactElement } from "react";
 import { friendlyDbError } from "@/lib/db-errors";
 import { vehicleTypes } from "@/lib/vehicle-options";
 import { isValidPlate, normalizePlate, PLATE_FORMAT_HINT } from "@/lib/plate";
-import { ChevronLeft, ChevronRight, Loader2, Save, User, Car, Scale, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Save, User, Car, Scale, ShieldAlert, CheckCircle2, AlertCircle } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { VehicleIllustration } from "@/components/brand/vehicle-illustration";
+import { Plate } from "@/components/brand/plate";
+import { useI18n } from "@/lib/i18n/context";
 
 export const Route = createFileRoute("/admin/vehicles/new")({ component: NewVehicle });
 
@@ -84,7 +88,20 @@ const steps = [
   { id: "review", label: "Review", icon: CheckCircle2 },
 ];
 
+// Which fields each step owns: used to validate a step, mark the stepper
+// red, and jump back to the step that holds a failing field.
+const STEP_FIELDS: Record<number, (keyof FormData)[]> = {
+  0: ["full_name", "phone", "address", "district", "email", "national_id", "date_of_birth"],
+  1: ["vehicle_type", "vehicle_type_other", "manufacturer", "model", "year", "color", "engine_number", "chassis_number", "plate_number"],
+  2: ["registration_date", "expiry_date"],
+  3: ["has_incident", "incident_details"],
+};
+
+type Registered = { id: string; plate: string; owner: string };
+
 function NewVehicle() {
+  const { t } = useI18n();
+  const [registered, setRegistered] = useState<Registered | null>(null);
   const nav = useNavigate();
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -98,17 +115,29 @@ function NewVehicle() {
       gender: "Male",
     },
   });
-  const { register, handleSubmit, formState: { errors }, watch, trigger, setValue } = form;
+  const { register, handleSubmit, formState: { errors }, watch, trigger, setValue, setError, reset } = form;
+
+  const stepErrorCount = (i: number) => (STEP_FIELDS[i] ?? []).filter((f) => errors[f]).length;
+  const currentErrors = stepErrorCount(step);
 
   async function next() {
-    const fields: Record<number, (keyof FormData)[]> = {
-      0: ["full_name","phone","address","district"],
-      1: ["vehicle_type","manufacturer","model","year","color","engine_number","chassis_number","plate_number"],
-      2: ["registration_date"],
-      3: ["has_incident","incident_details"],
-    };
-    const ok = await trigger(fields[step] as any);
-    if (ok) setStep(Math.min(step+1, steps.length-1));
+    // shouldFocus moves the cursor to the first red field.
+    const ok = await trigger(STEP_FIELDS[step], { shouldFocus: true });
+    if (ok) setStep(Math.min(step + 1, steps.length - 1));
+    else toast.error(t("form.fixErrors"));
+  }
+
+  // Submitting validates every step; send the user to the first one with an error.
+  function onInvalid(errs: Partial<Record<keyof FormData, unknown>>) {
+    const first = Object.keys(STEP_FIELDS).map(Number).find((i) => STEP_FIELDS[i].some((f) => errs[f]));
+    if (first !== undefined) setStep(first);
+    toast.error(t("form.fixErrors"));
+  }
+
+  function registerAnother() {
+    setRegistered(null);
+    reset();
+    setStep(0);
   }
 
   async function onSubmit(v: FormData) {
@@ -145,10 +174,19 @@ function NewVehicle() {
       });
       if (error) throw error;
 
-      toast.success(`Vehicle ${vPayload.plate_number} registered`);
-      nav({ to: "/admin/vehicles/$id", params: { id: vehicleId } });
+      setRegistered({ id: vehicleId, plate: vPayload.plate_number, owner: v.full_name });
     } catch (e) {
-      toast.error(friendlyDbError(e, "Failed to register"));
+      const message = friendlyDbError(e, "Failed to register");
+      // Put duplicate / invalid identifiers back on the field that caused them.
+      const text = `${(e as { message?: string })?.message ?? ""} ${(e as { details?: string })?.details ?? ""}`;
+      if (text.includes("plate")) {
+        setError("plate_number", { message }, { shouldFocus: false });
+        setStep(1);
+      } else if (text.includes("chassis")) {
+        setError("chassis_number", { message }, { shouldFocus: false });
+        setStep(1);
+      }
+      toast.error(message);
     } finally {
       setSaving(false);
     }
@@ -163,20 +201,26 @@ function NewVehicle() {
       <ol className="mt-6 flex items-center gap-2 relative overflow-x-auto">
         {steps.map((s, i) => {
           const Icon = s.icon;
-          const done = i < step, active = i === step;
+          const done = i < step, active = i === step, bad = stepErrorCount(i) > 0;
           return (
-            <li key={s.id} className="flex items-center gap-2 whitespace-nowrap">
-              <div className={`h-9 w-9 rounded-full flex items-center justify-center text-sm font-medium ${active ? "bg-primary text-primary-foreground" : done ? "bg-secondary text-secondary-foreground" : "bg-muted text-muted-foreground"}`}>
-                <Icon className="h-4 w-4"/>
+            <li key={s.id} className="flex items-center gap-2 whitespace-nowrap" aria-current={active ? "step" : undefined}>
+              <div className={`h-9 w-9 rounded-full flex items-center justify-center text-sm font-medium transition-colors duration-200 ${bad ? "bg-destructive text-destructive-foreground" : active ? "bg-primary text-primary-foreground" : done ? "bg-secondary text-secondary-foreground" : "bg-muted text-muted-foreground"}`}>
+                {bad ? <AlertCircle className="h-4 w-4"/> : <Icon className="h-4 w-4"/>}
               </div>
-              <span className={`text-sm ${active ? "font-semibold" : "text-muted-foreground"}`}>{s.label}</span>
+              <span className={`text-sm ${bad ? "font-semibold text-destructive" : active ? "font-semibold" : "text-muted-foreground"}`}>{s.label}</span>
               {i < steps.length-1 && <span className="h-px w-8 bg-border"/>}
             </li>
           );
         })}
       </ol>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 rounded-xl border border-border bg-card p-6 space-y-6">
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="mt-6 rounded-xl border border-border bg-card p-4 sm:p-6 space-y-6">
+        {currentErrors > 0 && (
+          <div role="alert" className="animate-fade-up flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0"/>
+            {currentErrors === 1 ? t("form.errorsOne") : t("form.errorsMany", { n: currentErrors })}
+          </div>
+        )}
         {step === 0 && (
           <section className="grid md:grid-cols-2 gap-4">
             <Field label="Full name *" err={errors.full_name}><input {...register("full_name")} className={inp}/></Field>
@@ -207,6 +251,10 @@ function NewVehicle() {
                 <option>Other</option>
               </select>
             </Field>
+            <div className="flex items-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2">
+              <VehicleIllustration type={watch("vehicle_type") || "Sedan"} color={watch("color")} className="h-14 w-28 shrink-0"/>
+              <div className="text-xs text-muted-foreground">{watch("vehicle_type") || "—"}{watch("color") ? ` · ${watch("color")}` : ""}</div>
+            </div>
             {watch("vehicle_type") === "Other" && (
               <Field label="Specify type *" err={errors.vehicle_type_other}><input {...register("vehicle_type_other")} className={inp}/></Field>
             )}
@@ -310,18 +358,55 @@ function NewVehicle() {
           )}
         </div>
       </form>
+
+      <Dialog open={registered !== null} onOpenChange={(open) => { if (!open && registered) nav({ to: "/admin/vehicles/$id", params: { id: registered.id } }); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="items-center text-center">
+            <div className="animate-fade-up mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-secondary/15 text-secondary">
+              <CheckCircle2 className="h-8 w-8"/>
+            </div>
+            <DialogTitle className="pt-2 text-xl">{t("form.successTitle")}</DialogTitle>
+            <DialogDescription>
+              {registered && t("form.successBody", { plate: registered.plate, owner: registered.owner })}
+            </DialogDescription>
+          </DialogHeader>
+          {registered && <div className="flex justify-center py-2"><Plate plate={registered.plate} size="md"/></div>}
+          <DialogFooter className="gap-2 sm:justify-center">
+            <button type="button" onClick={registerAnother} className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium transition hover:bg-muted active:scale-[0.98]">
+              {t("form.successAnother")}
+            </button>
+            <button type="button" onClick={() => registered && nav({ to: "/admin/vehicles/$id", params: { id: registered.id } })} className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:opacity-90 active:scale-[0.98]">
+              {t("form.successView")}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-const inp = "w-full h-10 rounded-md border border-border bg-background px-3 outline-none focus:ring-2 focus:ring-primary/40 text-sm";
+const inp = "w-full h-10 rounded-md border border-border bg-background px-3 text-sm outline-none transition-colors duration-150 focus:ring-2 focus:ring-primary/40 group-data-[invalid=true]:border-destructive group-data-[invalid=true]:bg-destructive/5 group-data-[invalid=true]:focus:ring-destructive/30";
 
-function Field({ label, err, children, className }: { label: string; err?: any; children: React.ReactNode; className?: string }) {
+/** Label + control + message; an invalid field turns red and is announced to screen readers. */
+function Field({ label, err, children, className }: { label: string; err?: { message?: unknown }; children: React.ReactNode; className?: string }) {
+  const id = useId();
+  const invalid = !!err;
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+        id,
+        "aria-invalid": invalid || undefined,
+        "aria-describedby": invalid ? `${id}-err` : undefined,
+      })
+    : children;
   return (
-    <div className={className}>
-      <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</label>
-      <div className="mt-1">{children}</div>
-      {err && <p className="mt-1 text-xs text-destructive">{err.message as string}</p>}
+    <div className={`group ${className ?? ""}`} data-invalid={invalid}>
+      <label htmlFor={id} className="text-xs font-medium uppercase tracking-wider text-muted-foreground group-data-[invalid=true]:text-destructive">{label}</label>
+      <div className="mt-1">{control}</div>
+      {invalid && (
+        <p id={`${id}-err`} className="mt-1 flex items-center gap-1 text-xs font-medium text-destructive">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0"/> {String(err?.message ?? "")}
+        </p>
+      )}
     </div>
   );
 }

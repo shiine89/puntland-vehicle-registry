@@ -165,6 +165,13 @@ export const en = {
   "expiry.valid": "Valid until {date}",
 
   // Errors
+  "form.errorsOne": "1 field needs attention. It is marked in red.",
+  "form.errorsMany": "{n} fields need attention. They are marked in red.",
+  "form.fixErrors": "Please fix the fields marked in red.",
+  "form.successTitle": "Vehicle registered",
+  "form.successBody": "{plate} is now in the official registry. Owner: {owner}.",
+  "form.successView": "View vehicle",
+  "form.successAnother": "Register another",
   "notFound.title": "Page not found",
   "notFound.body": "The page you're looking for doesn't exist.",
   "notFound.home": "Return home",
@@ -332,6 +339,13 @@ export const so: Record<MessageKey, string> = {
   "expiry.soon": "Wuu dhacayaa {n} maalmood kadib",
   "expiry.valid": "Wuu shaqaynayaa ilaa {date}",
 
+  "form.errorsOne": "1 meel ayaa u baahan in la saxo. Waxay ku calaamadeysan tahay casaan.",
+  "form.errorsMany": "{n} meelood ayaa u baahan in la saxo. Waxay ku calaamadeysan yihiin casaan.",
+  "form.fixErrors": "Fadlan sax meelaha casaanka lagu calaamadeeyay.",
+  "form.successTitle": "Gaariga waa la diiwaangeliyay",
+  "form.successBody": "{plate} hadda wuxuu ku jiraa diiwaanka rasmiga ah. Mulkiilaha: {owner}.",
+  "form.successView": "Eeg gaariga",
+  "form.successAnother": "Diiwaangeli mid kale",
   "notFound.title": "Bogga lama helin",
   "notFound.body": "Bogga aad raadinayso ma jiro.",
   "notFound.home": "Ku noqo bogga hore",

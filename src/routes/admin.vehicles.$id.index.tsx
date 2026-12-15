@@ -12,6 +12,7 @@ import { IncidentsPanel } from "@/components/vehicle/incidents-panel";
 import { FilesPanel } from "@/components/vehicle/files-panel";
 import { RenewalPanel } from "@/components/vehicle/renewal-panel";
 import { Plate } from "@/components/brand/plate";
+import { VehicleIllustration } from "@/components/brand/vehicle-illustration";
 import { OwnershipTimeline } from "@/components/vehicle/ownership-timeline";
 
 export const Route = createFileRoute("/admin/vehicles/$id/")({ component: VehicleDetail });
@@ -110,7 +111,10 @@ function VehicleDetail() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <Link to="/admin/vehicles" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ChevronLeft className="h-4 w-4"/> Vehicles</Link>
-          <h1 className="mt-2"><Plate plate={v.plate_number} size="lg"/></h1>
+          <div className="mt-2 flex flex-wrap items-center gap-4">
+            <h1><Plate plate={v.plate_number} size="lg"/></h1>
+            <VehicleIllustration type={v.vehicle_type} color={v.color} className="h-20 w-40"/>
+          </div>
           <p className="mt-2 text-sm text-muted-foreground">{v.year} {v.manufacturer} {v.model} · {v.color}</p>
         </div>
         <div className="flex flex-wrap gap-2 sm:justify-end">
