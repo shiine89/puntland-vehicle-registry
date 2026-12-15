@@ -459,14 +459,6 @@ export type Database = {
           vehicles: number
         }[]
       }
-      has_any_role: {
-        Args: { _user_id: string }
-        Returns: boolean
-      }
-      log_event: {
-        Args: { p_action: string; p_record_id?: string; p_table?: string }
-        Returns: undefined
-      }
       public_search_vehicles: {
         Args: { q: string }
         Returns: {
