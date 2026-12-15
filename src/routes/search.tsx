@@ -26,7 +26,7 @@ export const Route = createFileRoute("/search")({
 });
 
 function SearchPage() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const search = useServerFn(publicSearchVehicles);
   const { q: initialQ } = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -64,8 +64,6 @@ function SearchPage() {
     // Keep the URL shareable; the effect above runs the search.
     navigate({ search: { q: term }, replace: true });
   }
-
-  const dateLocale = lang === "so" ? "so-SO" : "en-GB";
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -126,7 +124,7 @@ function SearchPage() {
               {results.length === 1 ? t("search.recordsOne") : t("search.recordsMany", { n: results.length })}
             </div>
             <div className="space-y-4">
-              {results.map((v, i) => <VehicleCard key={v.id} v={v} t={t} dateLocale={dateLocale} index={i}/>)}
+              {results.map((v, i) => <VehicleCard key={v.id} v={v} t={t} index={i}/>)}
             </div>
           </>
         )}
@@ -186,14 +184,15 @@ function statusStyle(v: PublicVehicle, t: Translate) {
   return { tone: "warn" as const, label: v.status.toUpperCase() };
 }
 
-function VehicleCard({ v, t, dateLocale, index }: { v: PublicVehicle; t: Translate; dateLocale: string; index: number }) {
+function VehicleCard({ v, t, index }: { v: PublicVehicle; t: Translate; index: number }) {
   const s = statusStyle(v, t);
   const toneCls = s.tone === "ok"
     ? "bg-secondary/15 text-secondary border-secondary/30"
     : s.tone === "warn"
       ? "bg-warning/15 text-warning border-warning/30"
       : "bg-destructive/15 text-destructive border-destructive/30";
-  const fmt = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString(dateLocale);
+  // ISO dates (YYYY-MM-DD): unambiguous in both languages, unlike 7/9 vs 09/07.
+  const fmt = (d: string) => d.slice(0, 10);
   return (
     <div className="animate-fade-up overflow-hidden rounded-2xl border border-border bg-card shadow-sm" style={{ animationDelay: `${index * 50}ms` }}>
       <div className={`px-6 py-3 border-b flex items-center gap-2 text-xs font-mono font-medium ${toneCls}`}>
