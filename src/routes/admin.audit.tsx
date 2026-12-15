@@ -12,11 +12,11 @@ function Audit() {
     queryFn: async () => (await supabase.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(500)).data ?? [],
   });
   return (
-    <div className="p-8 space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6">
       <h1 className="text-2xl font-bold">Audit log</h1>
       <p className="text-sm text-muted-foreground">Every sensitive action leaves a trace.</p>
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="rounded-xl border border-border bg-card overflow-x-auto">
+        <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-muted/50 text-xs uppercase text-muted-foreground font-mono">
             <tr>
               <th className="text-left px-4 py-3">When</th>

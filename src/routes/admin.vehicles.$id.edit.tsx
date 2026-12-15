@@ -137,17 +137,17 @@ function EditVehicle() {
   }
 
   if (!isStaff) {
-    return <div className="p-8"><div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm">Only officers and administrators can edit vehicles.</div></div>;
+    return <div className="p-4 sm:p-6 lg:p-8"><div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm">Only officers and administrators can edit vehicles.</div></div>;
   }
   if (isLoading) {
-    return <div className="p-8 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" aria-label="Loading"/></div>;
+    return <div className="p-4 sm:p-6 lg:p-8 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" aria-label="Loading"/></div>;
   }
   if (loadError || !vehicle) {
-    return <div className="p-8"><div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm">Vehicle could not be loaded.</div></div>;
+    return <div className="p-4 sm:p-6 lg:p-8"><div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm">Vehicle could not be loaded.</div></div>;
   }
 
   return (
-    <div className="p-4 sm:p-8 max-w-5xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
       <Link to="/admin/vehicles/$id" params={{ id }} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ChevronLeft className="h-4 w-4"/> {vehicle.plate_number}
       </Link>

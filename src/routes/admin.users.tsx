@@ -90,7 +90,7 @@ function Users() {
 
   if (!isAdmin) {
     return (
-      <div className="p-8">
+      <div className="p-4 sm:p-6 lg:p-8">
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm">
           Admin access required.
         </div>
@@ -99,7 +99,7 @@ function Users() {
   }
 
   return (
-    <div className="p-8 space-y-6 max-w-6xl">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2"><ShieldCheck className="h-6 w-6 text-primary"/> User management</h1>
         <p className="text-sm text-muted-foreground mt-1">Create, delete, and assign roles for staff and admins.</p>
@@ -139,11 +139,11 @@ function Users() {
         </div>
       </form>}
 
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
+      <div className="rounded-xl border border-border bg-card overflow-x-auto">
         {isLoading ? (
           <div className="p-10 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-primary"/></div>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[560px] text-sm">
             <thead className="bg-muted/50 text-xs uppercase text-muted-foreground font-mono">
               <tr>
                 <th className="text-left px-4 py-3">User</th>

@@ -42,7 +42,7 @@ function Incidents() {
   }
 
   return (
-    <div className="p-4 sm:p-8 space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Incidents</h1>
         <p className="text-sm text-muted-foreground">Report new incidents from the vehicle's page.</p>
