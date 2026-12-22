@@ -33,3 +33,11 @@ dist-ssr
 
 # Vercel build output
 .vercel
+
+# Environment settings and keys
+.env
+.env.*
+!.env.example
+
+# Exported documents: their screenshots show real user accounts
+docs/*.pdf
