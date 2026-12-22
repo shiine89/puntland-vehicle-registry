@@ -1,17 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { VehicleIllustration } from "@/components/brand/vehicle-illustration";
+import { VehiclePicture } from "@/components/vehicle/vehicle-picture";
 
 const PREFERRED = ["Front", "Side", "Back"];
 
 /**
  * The vehicle's own uploaded photo (front first), so the picture always
- * matches the record. Falls back to the model/colour illustration when no
+ * matches the record. Falls back to a reference picture of the model when no
  * photo has been uploaded yet.
  */
 export function VehiclePhoto({
-  vehicleId, type, model, color, className,
-}: { vehicleId: string; type: string | null; model?: string | null; color?: string | null; className?: string }) {
+  vehicleId, type, make, model, color, className,
+}: { vehicleId: string; type: string | null; make?: string | null; model?: string | null; color?: string | null; className?: string }) {
   const { data: url } = useQuery({
     queryKey: ["vehicle-photo", vehicleId],
     queryFn: async () => {
@@ -35,7 +35,7 @@ export function VehiclePhoto({
         className={`rounded-lg border border-border object-cover shadow-sm ${className ?? ""}`} />
     );
   }
-  return <VehicleIllustration type={type} model={model} color={color} className={className} />;
+  return <VehiclePicture type={type} make={make} model={model} color={color} className={className} />;
 }
 
 function rank(type: string) {

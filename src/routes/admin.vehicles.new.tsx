@@ -10,7 +10,7 @@ import { vehicleTypes } from "@/lib/vehicle-options";
 import { isValidPlate, normalizePlate, PLATE_FORMAT_HINT } from "@/lib/plate";
 import { ChevronLeft, ChevronRight, Loader2, Save, User, Car, Scale, ShieldAlert, CheckCircle2, AlertCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { VehicleIllustration } from "@/components/brand/vehicle-illustration";
+import { VehiclePicture } from "@/components/vehicle/vehicle-picture";
 import { Plate } from "@/components/brand/plate";
 import { useI18n } from "@/lib/i18n/context";
 
@@ -252,7 +252,7 @@ function NewVehicle() {
               </select>
             </Field>
             <div className="flex items-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2">
-              <VehicleIllustration type={watch("vehicle_type") || "Sedan"} model={watch("model")} color={watch("color")} className="h-14 w-28 shrink-0"/>
+              <VehiclePicture type={watch("vehicle_type") || "Sedan"} make={watch("manufacturer")} model={watch("model")} color={watch("color")} className="aspect-video w-36" illustrationClassName="h-14 w-28 shrink-0" showCredit={false}/>
               <div className="text-xs text-muted-foreground">{watch("vehicle_type") || "—"}{watch("color") ? ` · ${watch("color")}` : ""}</div>
             </div>
             {watch("vehicle_type") === "Other" && (
