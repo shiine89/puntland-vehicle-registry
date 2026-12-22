@@ -206,6 +206,7 @@ function Landing() {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link to="/search" className="transition-colors hover:text-foreground">{t("footer.verify")}</Link></li>
               <li><Link to="/auth" className="transition-colors hover:text-foreground">{t("footer.officer")}</Link></li>
+              <li><Link to="/credits" className="transition-colors hover:text-foreground">{t("photo.credits")}</Link></li>
             </ul>
           </div>
           <div>

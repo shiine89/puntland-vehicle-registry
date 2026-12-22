@@ -72,6 +72,11 @@ export const en = {
   "footer.officer": "Officer login",
   "footer.contact": "Contact",
   "footer.rights": "ALL RIGHTS RESERVED",
+  "photo.alt": "Photo of a {name}",
+  "photo.reference": "Example of model: {name}. Not this exact vehicle",
+  "photo.credits": "Photo credits",
+  "credits.title": "Photo credits",
+  "credits.about": "Vehicle photos come from Wikimedia Commons and were resized. They show the model, not a registered vehicle.",
 
   // Public search
   "search.badge": "GOV.PL · PUBLIC VERIFY",
@@ -253,6 +258,11 @@ export const so: Record<MessageKey, string> = {
   "footer.officer": "Gelitaanka saraakiisha",
   "footer.contact": "La xiriir",
   "footer.rights": "XUQUUQDA OO DHAN WAA LA DHOWRAY",
+  "photo.alt": "Sawirka {name}",
+  "photo.reference": "Tusaale: {name}. Ma aha gaariga laftiisa",
+  "photo.credits": "Xuquuqda sawirrada",
+  "credits.title": "Xuquuqda sawirrada",
+  "credits.about": "Sawirrada gaadiidka waxay ka yimaadeen Wikimedia Commons, cabbirkana waa la yareeyay. Waxay muujinayaan moodeelka, ma aha gaari diiwaangashan.",
 
   "search.badge": "DOWLADDA PL · XAQIIJIN DADWEYNE",
   "search.official": "Xaqiijin Dowladeed oo Rasmi ah",
